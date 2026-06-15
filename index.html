@@ -1,0 +1,2756 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>School Supervision System</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --panel: #ffffff;
+      --panel2: #f9fafc;
+      --line: #dfe5ef;
+      --line2: #c9d3e2;
+      --text: #172033;
+      --muted: #667085;
+      --muted2: #8a94a6;
+      --blue: #2f6fed;
+      --teal: #0eaa83;
+      --green: #19a35b;
+      --amber: #d99000;
+      --red: #d64545;
+      --purple: #7257c6;
+      --shadow: 0 14px 34px rgba(21, 32, 51, .08);
+      --r: 8px;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Noto Sans Thai", "Segoe UI", Tahoma, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+    button, input, select, textarea { font: inherit; }
+    button { cursor: pointer; }
+    .app { min-height: 100vh; display: grid; grid-template-columns: 260px 1fr; }
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #f7f9fd;
+      color: var(--text);
+      padding: 24px;
+    }
+    .login-panel {
+      background: #fff;
+      color: var(--text);
+      width: min(100%, 390px);
+      padding: 34px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      box-shadow: var(--shadow);
+    }
+    .login-title { font-size: 28px; font-weight: 900; margin: 0 0 8px; }
+    .login-desc { color: var(--muted); font-size: 13px; margin-bottom: 22px; }
+    .sidebar {
+      background: #111827;
+      color: #eef2ff;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand { padding: 4px 8px 12px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .brand-kicker { font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: #9fb2d8; margin-bottom: 5px; }
+    .brand-title { font-size: 18px; font-weight: 800; line-height: 1.25; }
+    .brand-sub { font-size: 12px; color: #aab6c8; margin-top: 4px; }
+    .nav { display: flex; flex-direction: column; gap: 4px; }
+    .nav button {
+      width: 100%;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #d7deea;
+      text-align: left;
+      border-radius: var(--r);
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      transition: background .15s, border-color .15s;
+    }
+    .nav button.active { background: rgba(47,111,237,.18); border-color: rgba(118,160,255,.28); color: #fff; }
+    .nav button:hover { background: rgba(255,255,255,.07); }
+    .scope {
+      margin-top: auto;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: var(--r);
+      padding: 12px;
+    }
+    .scope label { display: block; font-size: 11px; color: #aab6c8; margin: 0 0 5px; }
+    .scope select {
+      width: 100%;
+      height: 36px;
+      margin-bottom: 10px;
+      color: #172033;
+      border-radius: var(--r);
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      padding: 0 9px;
+    }
+    .scope-chip {
+      display: inline-flex;
+      max-width: 100%;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(14,170,131,.15);
+      color: #b8ffea;
+      font-size: 11px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .main { min-width: 0; display: flex; flex-direction: column; min-height: 100vh; }
+    .app-footer {
+      margin-top: auto;
+      background: #20232a;
+      color: #edf2f7;
+      padding: 18px 24px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      font-size: 12px;
+      line-height: 1.7;
+    }
+    .app-footer a, .footer-owner { color: #39a7ff; text-decoration: none; font-weight: 700; }
+    .footer-muted { color: #b8c2d1; }
+    .topbar {
+      height: 64px;
+      background: rgba(255,255,255,.9);
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(12px);
+    }
+    .topbar-title { font-size: 16px; font-weight: 800; }
+    .topbar-sub { font-size: 12px; color: var(--muted); }
+    .topbar-spacer { flex: 1; }
+    .user-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: #fff;
+      font-size: 12px;
+      color: var(--muted);
+      max-width: 280px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .page { display: none; padding: 24px; }
+    .page.active { display: block; }
+    .page-head { margin-bottom: 18px; display: flex; align-items: flex-end; gap: 16px; justify-content: space-between; }
+    .page-title { font-size: 24px; font-weight: 850; margin: 0 0 4px; }
+    .page-desc { color: var(--muted); font-size: 13px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      box-shadow: var(--shadow);
+    }
+    .card-head {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title { font-size: 14px; font-weight: 800; }
+    .card-sub { font-size: 12px; color: var(--muted); }
+    .card-body { padding: 16px; }
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+      min-height: 112px;
+    }
+    .metric-label { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .metric-value { font-size: 30px; font-weight: 900; line-height: 1; }
+    .metric-note { font-size: 12px; color: var(--muted); margin-top: 9px; }
+    .metric.blue .metric-value { color: var(--blue); }
+    .metric.green .metric-value { color: var(--green); }
+    .metric.amber .metric-value { color: var(--amber); }
+    .metric.red .metric-value { color: var(--red); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .btn {
+      border: 1px solid var(--line2);
+      background: #fff;
+      color: var(--text);
+      height: 36px;
+      padding: 0 12px;
+      border-radius: var(--r);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-weight: 700;
+      font-size: 13px;
+    }
+    .btn.primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .btn.teal { background: var(--teal); color: #fff; border-color: var(--teal); }
+    .btn.red { background: #fff4f4; color: var(--red); border-color: #f3b9b9; }
+    .btn:disabled { opacity: .45; cursor: not-allowed; }
+    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 12px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 700; }
+    .input, .select, .textarea {
+      width: 100%;
+      border: 1px solid var(--line2);
+      border-radius: var(--r);
+      background: #fff;
+      color: var(--text);
+      padding: 9px 10px;
+      min-height: 38px;
+    }
+    .textarea { min-height: 90px; resize: vertical; }
+    .tool-panel {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      border-radius: var(--r);
+      padding: 12px;
+      margin: 0 0 12px;
+    }
+    .tool-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
+    .tool-title { font-weight: 800; font-size: 13px; }
+    .tool-score { color: var(--blue); font-weight: 900; font-size: 18px; line-height: 1; white-space: nowrap; }
+    .tool-help { color: var(--muted); font-size: 12px; margin-top: 2px; }
+    .tool-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tool-rate {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 9px 10px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .tool-rate select { margin-left: auto; width: 104px; height: 30px; border: 1px solid var(--line2); border-radius: var(--r); background: #fff; }
+    .rubric-scale {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 6px;
+      margin: 10px 0 12px;
+    }
+    .rubric-level {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.35;
+    }
+    .rubric-level strong { display: block; color: var(--blue); font-size: 12px; margin-bottom: 3px; }
+    .tool-rate { align-items: center; }
+    .tool-rate span { flex: 1; min-width: 0; }
+    .form-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-row-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .filter-panel { margin-bottom: 14px; }
+    .filter-panel .card-body { padding-bottom: 10px; }
+    .chart-list { display: flex; flex-direction: column; gap: 10px; }
+    .chart-row { display: grid; grid-template-columns: minmax(110px, 170px) 1fr auto; gap: 10px; align-items: center; font-size: 12px; }
+    .chart-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+    .chart-track { height: 12px; border-radius: 999px; background: #edf2f7; overflow: hidden; }
+    .chart-bar { height: 100%; min-width: 2px; border-radius: 999px; }
+    .chart-bar.green { background: var(--green); }
+    .chart-bar.amber { background: var(--amber); }
+    .chart-bar.red { background: var(--red); }
+    .chart-bar.blue { background: var(--blue); }
+    .chart-value { color: var(--muted); font-weight: 800; min-width: 54px; text-align: right; }
+    .chart-empty { color: var(--muted); text-align: center; padding: 36px 12px; font-size: 13px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 11px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .04em; background: var(--panel2); }
+    tr:last-child td { border-bottom: none; }
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .status.pending { background: #fff6df; color: #9a6400; }
+    .status.approved { background: #e8fbf5; color: #057a5d; }
+    .status.returned { background: #fff0f0; color: #b83232; }
+    .bar { height: 10px; background: #edf1f7; border-radius: 999px; overflow: hidden; display: flex; }
+    .bar span { display: block; height: 100%; }
+    .bar .green { background: var(--green); }
+    .bar .amber { background: var(--amber); }
+    .bar .red { background: var(--red); }
+    .list { display: flex; flex-direction: column; gap: 10px; }
+    .item {
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+      padding: 12px;
+      background: var(--panel2);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 12px;
+      align-items: center;
+    }
+    .item-title { font-weight: 800; font-size: 13px; margin-bottom: 3px; }
+    .item-meta { color: var(--muted); font-size: 12px; }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: #111827;
+      color: #fff;
+      border-radius: var(--r);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: none;
+      z-index: 50;
+      max-width: 360px;
+      font-size: 13px;
+    }
+    .toast.show { display: block; }
+    .empty { color: var(--muted); text-align: center; padding: 28px 12px; font-size: 13px; }
+    .hidden { display: none !important; }
+    .print-only { display: none; }
+
+    @media (max-width: 1100px) {
+      .app { grid-template-columns: 1fr; }
+      .sidebar { position: static; height: auto; }
+      .nav { display: grid; grid-template-columns: repeat(3, 1fr); }
+      .scope { margin-top: 0; }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+      .page { padding: 16px; }
+      .topbar { padding: 0 16px; }
+      .grid-4, .grid-3, .grid-2, .form-row, .form-row-3, .rubric-scale, .tool-grid { grid-template-columns: 1fr; }
+      .nav { grid-template-columns: 1fr; }
+      .page-head { align-items: flex-start; flex-direction: column; }
+      .item { grid-template-columns: 1fr; }
+      table { min-width: 760px; }
+      .table-wrap { overflow-x: auto; }
+    }
+    @media print {
+      .sidebar, .topbar, .toolbar, .btn, .app-footer { display: none !important; }
+      .app { display: block; }
+      .page { display: block !important; padding: 0; }
+      .page:not(#page-report) { display: none !important; }
+      .card, .metric { box-shadow: none; }
+      body { background: #fff; }
+      .print-only { display: block; }
+    }
+  </style>
+  <script src="./config.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+  <section class="login-screen" id="loginScreen">
+    <div class="login-panel">
+      <div class="brand-kicker" style="color:var(--blue)">School Supervision</div>
+      <h1 class="login-title">เข้าสู่ระบบนิเทศโรงเรียน</h1>
+      <div class="login-desc">กรุณาเข้าสู่ระบบเพื่อกำหนดสิทธิ์ตามบทบาทและโรงเรียนของผู้ใช้งาน</div>
+
+      <div class="field">
+        <label>ชื่อผู้ใช้</label>
+        <input class="input" id="loginUsername" autocomplete="username" placeholder="เช่น director">
+      </div>
+      <div class="field">
+        <label>รหัสผ่าน</label>
+        <input class="input" id="loginPassword" type="password" autocomplete="current-password" placeholder="รหัสผ่าน">
+      </div>
+      <button class="btn primary" id="loginBtn" style="width:100%;height:42px">เข้าสู่ระบบ</button>
+    </div>
+  </section>
+
+  <div class="app hidden" id="appShell">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-kicker">School Supervision</div>
+        <div class="brand-title">ระบบนิเทศภายในโรงเรียน</div>
+        <div class="brand-sub">คัดกรองรายสัปดาห์ · อนุมัติ · นิเทศ · รายงาน</div>
+      </div>
+
+      <nav class="nav" id="nav">
+        <button class="active" data-page="dashboard">📊 Dashboard</button>
+        <button data-page="screening" data-teacher-only="true">🧑‍🏫 คัดกรอง</button>
+        <button data-page="snvisit" data-teacher-only="true">🧑‍💼 นิเทศจาก ศน.</button>
+        <button data-page="analysis" data-management-only="true">🧭 วิเคราะห์เชิงบริหาร</button>
+        <button data-page="approval">✅ อนุมัติข้อมูล</button>
+        <button data-page="supervision">📝 บันทึกนิเทศ</button>
+        <button data-page="report">📄 รายงาน</button>
+        <button data-page="accounts">👤 บัญชีผู้ใช้</button>
+      </nav>
+
+      <div class="scope">
+        <label for="roleSelect">บทบาท</label>
+        <select id="roleSelect">
+          <option value="district_director">ผอ.กลุ่มนิเทศ</option>
+          <option value="school_admin">ผู้บริหารโรงเรียน</option>
+          <option value="academic_head">หัวหน้าวิชาการ</option>
+          <option value="teacher">ครู</option>
+        </select>
+        <label for="schoolSelect">โรงเรียน</label>
+        <select id="schoolSelect"></select>
+        <div class="scope-chip" id="scopeChip">ทุกโรงเรียน</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <div class="topbar-title" id="topTitle">Dashboard โรงเรียน</div>
+          <div class="topbar-sub" id="topSub">ภาพรวมตามสิทธิ์การใช้งาน</div>
+        </div>
+        <div class="topbar-spacer"></div>
+        <div class="toolbar">
+          <div class="user-pill" id="userPill">-</div>
+          <button class="btn" id="seedBtn">เติมข้อมูลตัวอย่าง</button>
+          <button class="btn red" id="resetBtn">ล้างข้อมูล</button>
+          <button class="btn" id="logoutBtn">ออกจากระบบ</button>
+        </div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">Dashboard</h1>
+            <div class="page-desc">สรุปผลคัดกรองและร่องรอยการนิเทศตามโรงเรียนที่มีสิทธิ์เข้าถึง</div>
+          </div>
+        </div>
+
+
+        <div class="card filter-panel hidden" id="districtDashboardFilters">
+          <div class="card-head"><div><div class="card-title">ตัวกรองข้อมูลระดับเขต</div><div class="card-sub">เลือกมุมมองเพื่อค้นหาโรงเรียน/กลุ่มโรงเรียนที่ต้องติดตาม</div></div></div>
+          <div class="card-body">
+            <div class="form-row-3">
+              <div class="field"><label>มุมมอง</label><select class="select" id="dashView"><option value="all">ภาพรวมเขต</option><option value="group">รายกลุ่มโรงเรียน</option><option value="school">รายโรงเรียน</option></select></div>
+              <div class="field"><label>กลุ่มโรงเรียน</label><select class="select" id="dashGroup"></select></div>
+              <div class="field"><label>โรงเรียน</label><select class="select" id="dashSchool"></select></div>
+            </div>
+            <div class="form-row-3">
+              <div class="field"><label>กลุ่มสี</label><select class="select" id="dashColor"><option value="all">ทุกกลุ่มสี</option><option value="red">มีนักเรียนกลุ่มแดง</option><option value="yellow">มีนักเรียนกลุ่มเหลือง</option><option value="green">มีนักเรียนกลุ่มเขียว</option><option value="no-data">ยังไม่มีข้อมูล</option></select></div>
+              <div class="field"><label>สถานะข้อมูล</label><select class="select" id="dashStatus"><option value="all">ทุกสถานะ</option><option value="approved">อนุมัติแล้ว</option><option value="pending">รออนุมัติ</option><option value="returned">ส่งกลับแก้ไข</option><option value="no-data">ยังไม่มีข้อมูล</option></select></div>
+              <div class="field"><label>&nbsp;</label><button class="btn" id="resetDashFilters" type="button">ล้างตัวกรอง</button></div>
+            </div>
+          </div>
+        </div>
+        <div class="grid-4" style="margin-bottom:14px">
+          <div class="metric blue"><div class="metric-label">โรงเรียนในขอบเขต</div><div class="metric-value" id="mSchools">0</div><div class="metric-note" id="mScope">-</div></div>
+          <div class="metric red"><div class="metric-label">นักเรียนกลุ่มแดง</div><div class="metric-value" id="mRed">0%</div><div class="metric-note">จากข้อมูลที่อนุมัติหรือบันทึกล่าสุด</div></div>
+          <div class="metric amber"><div class="metric-label">รายการรออนุมัติ</div><div class="metric-value" id="mPending">0</div><div class="metric-note">ข้อมูลคัดกรองจากครู</div></div>
+          <div class="metric green"><div class="metric-label">บันทึกนิเทศ</div><div class="metric-value" id="mLogs">0</div><div class="metric-note">สังเกต 15 นาที และ Coaching Log</div></div>
+          <div class="metric blue"><div class="metric-label">ครูได้รับนิเทศจาก ศน.</div><div class="metric-value" id="mSnVisits">0</div><div class="metric-note" id="mSnVisitNote">รายการจากครู</div></div>
+        </div>
+
+
+        <div class="grid-2 hidden" id="districtDashboardInsights" style="margin-bottom:14px">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">กราฟสรุปกลุ่มสี</div><div class="card-sub">จำนวนเขียว เหลือง แดง ตามตัวกรอง</div></div></div>
+            <div class="card-body"><div class="chart-list" id="colorChart"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Top 10 โรงเรียนที่ควรติดตาม</div><div class="card-sub">เรียงตาม % กลุ่มแดงและจำนวนกลุ่มแดง</div></div></div>
+            <div class="card-body"><div class="chart-list" id="riskChart"></div></div>
+          </div>
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">สถานะการส่งข้อมูล</div><div class="card-sub">อนุมัติ รออนุมัติ ส่งกลับ และยังไม่มีข้อมูล</div></div></div>
+            <div class="card-body"><div class="chart-list" id="statusChart"></div></div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">สรุปรายโรงเรียน</div><div class="card-sub">เขียว เหลือง แดง จากข้อมูลล่าสุด</div></div></div>
+            <div class="card-body table-wrap">
+              <table>
+                <thead><tr><th>โรงเรียน</th><th>เขียว</th><th>เหลือง</th><th>แดง</th><th>สถานะ</th></tr></thead>
+                <tbody id="schoolSummaryRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">กิจกรรมล่าสุด</div><div class="card-sub">คัดกรองและนิเทศ</div></div></div>
+            <div class="card-body"><div class="list" id="recentActivity"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">หลักฐานการนิเทศจาก ศน.</div><div class="card-sub">ครูบันทึกเพื่อใช้ตรวจสอบเทียบระบบเขต</div></div></div>
+            <div class="card-body"><div class="list" id="snVisitDashboardList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-screening">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">คัดกรองรายสัปดาห์</h1>
+            <div class="page-desc">ครูบันทึกจำนวนนักเรียนตามกลุ่มสี และส่งให้หัวหน้าวิชาการอนุมัติ</div>
+          </div>
+        </div>
+
+
+<div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">แบบบันทึกของครู</div><div class="card-sub">บันทึกซ้ำครู/สัปดาห์/ชั้นเดิมคือการแก้ไขข้อมูล</div></div></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="field"><label>โรงเรียน</label><select class="select" id="screenSchool"></select></div>
+                <div class="field"><label>สัปดาห์</label><input class="input" type="week" id="screenWeek"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>ครูผู้รับผิดชอบ</label><input class="input" id="screenTeacher" placeholder="ชื่อครู"></div>
+                <div class="field"><label>ชั้น / วิชา / กลุ่ม</label><input class="input" id="screenClass" placeholder="เช่น ป.3 ภาษาไทย"></div>
+              </div>
+              <div class="form-row-3">
+                <div class="field"><label>เขียว</label><input class="input" type="number" min="0" id="screenGreen" value="0"></div>
+                <div class="field"><label>เหลือง</label><input class="input" type="number" min="0" id="screenYellow" value="0"></div>
+                <div class="field"><label>แดง</label><input class="input" type="number" min="0" id="screenRed" value="0"></div>
+              </div>
+              <div class="field"><label>หมายเหตุพัฒนาการ</label><textarea class="textarea" id="screenNote" placeholder="สิ่งที่ดีขึ้น ปัญหาที่พบ หรือสิ่งที่ต้องการสนับสนุน"></textarea></div>
+              <div class="toolbar"><button class="btn primary" id="saveScreeningBtn">บันทึก/ส่งอนุมัติ</button><button class="btn" id="clearScreeningBtn">ล้างฟอร์ม</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">ข้อมูลคัดกรองของโรงเรียน</div><div class="card-sub">รายการล่าสุดตามขอบเขตสิทธิ์</div></div></div>
+            <div class="card-body"><div class="list" id="screeningList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-snvisit">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">การได้รับการนิเทศจากศึกษานิเทศก์</h1>
+            <div class="page-desc">ครูบันทึกหลักฐานว่าได้รับการนิเทศจาก ศน. เพื่อใช้ตรวจสอบเทียบกับระบบระดับเขต</div>
+          </div>
+        </div>
+
+
+<div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">แบบบันทึกการนิเทศจาก ศน.</div><div class="card-sub">บันทึกเฉพาะเหตุการณ์ที่เกิดขึ้นจริง</div></div></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="field"><label>โรงเรียน</label><select class="select" id="snvSchool"></select></div>
+                <div class="field"><label>วันที่ได้รับนิเทศ</label><input class="input" type="date" id="snvDate"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>ชื่อครูผู้รับนิเทศ</label><input class="input" id="snvTeacher" placeholder="ชื่อครู"></div>
+                <div class="field"><label>ชื่อศึกษานิเทศก์</label><input class="input" id="snvSupervisor" placeholder="เช่น ศน. ..."></div>
+              </div>
+              <div class="form-row">
+                <div class="field">
+                  <label>รูปแบบการนิเทศ</label>
+                  <select class="select" id="snvMode">
+                    <option value="onsite">ลงพื้นที่ / สังเกตชั้นเรียน</option>
+                    <option value="online">ออนไลน์</option>
+                    <option value="plc">PLC / กลุ่มสาระ</option>
+                    <option value="document">ตรวจเอกสาร/แผน/หลักฐาน</option>
+                  </select>
+                </div>
+                <div class="field">
+                  <label>สถานะหลักฐาน</label>
+                  <select class="select" id="snvEvidence">
+                    <option value="confirmed">มีหลักฐานยืนยัน</option>
+                    <option value="pending">รอยืนยันกับ ศน.</option>
+                    <option value="missing">ยังไม่มีหลักฐานแนบ</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>ประเด็นที่ได้รับนิเทศ</label><textarea class="textarea" id="snvTopic" placeholder="เช่น การใช้ผลคัดกรองกลุ่มแดงเพื่อปรับกิจกรรม"></textarea></div>
+              <div class="field"><label>ข้อเสนอแนะ / Next Step จาก ศน.</label><textarea class="textarea" id="snvNext" placeholder="สิ่งที่ ศน. ให้ดำเนินการต่อ"></textarea></div>
+              <div class="toolbar"><button class="btn primary" id="saveSnVisitBtn">บันทึกการได้รับนิเทศ</button><button class="btn" id="clearSnVisitBtn">ล้างฟอร์ม</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">ประวัติการได้รับนิเทศจาก ศน.</div><div class="card-sub">ใช้ตรวจสอบเทียบกับระบบเดิม</div></div></div>
+            <div class="card-body"><div class="list" id="snVisitList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-approval">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">อนุมัติข้อมูล</h1>
+            <div class="page-desc">หัวหน้าวิชาการหรือผู้บริหารตรวจข้อมูลคัดกรองก่อนนำเข้ารายงานหลัก</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">รายการรออนุมัติ</div><div class="card-sub" id="approvalSub">0 รายการ</div></div></div>
+          <div class="card-body"><div class="list" id="approvalList"></div></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-analysis">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">วิเคราะห์เชิงบริหาร</h1>
+            <div class="page-desc">แปลงข้อมูลคัดกรองและร่องรอยนิเทศให้เป็นลำดับความสำคัญและข้อเสนอเชิงนโยบายระดับโรงเรียน</div>
+          </div>
+        </div>
+
+
+<div class="grid-4" style="margin-bottom:14px">
+          <div class="metric red"><div class="metric-label">จุดเร่งด่วนสูง</div><div class="metric-value" id="aHighRisk">0</div><div class="metric-note">ห้อง/วิชาที่ควรติดตามก่อน</div></div>
+          <div class="metric amber"><div class="metric-label">แดงเฉลี่ย</div><div class="metric-value" id="aAvgRed">0%</div><div class="metric-note">จากข้อมูลในขอบเขตสิทธิ์</div></div>
+          <div class="metric blue"><div class="metric-label">นิเทศแล้วยังไม่ Follow-up</div><div class="metric-value" id="aOpenFollow">0</div><div class="metric-note">next step ที่ต้องตามต่อ</div></div>
+          <div class="metric green"><div class="metric-label">ข้อมูลอนุมัติแล้ว</div><div class="metric-value" id="aApproved">0</div><div class="metric-note">ใช้ประกอบการตัดสินใจได้</div></div>
+        </div>
+
+        <div class="grid-2" style="margin-bottom:14px">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Priority Classroom / Group</div><div class="card-sub">เรียงตามคะแนนความเร่งด่วน</div></div></div>
+            <div class="card-body table-wrap">
+              <table>
+                <thead><tr><th>ลำดับ</th><th>โรงเรียน / กลุ่ม</th><th>% แดง</th><th>สถานะ</th><th>ข้อเสนอ</th></tr></thead>
+                <tbody id="priorityRows"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Supervision Impact</div><div class="card-sub">เชื่อมบันทึกนิเทศกับผลนักเรียน</div></div></div>
+            <div class="card-body"><div class="list" id="impactList"></div></div>
+          </div>
+        </div>
+
+
+<div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Trend & Movement</div><div class="card-sub">การเปลี่ยนแปลงจากข้อมูลย้อนหลัง</div></div></div>
+            <div class="card-body"><div class="list" id="trendList"></div></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">Next Action เชิงนโยบาย</div><div class="card-sub">สิ่งที่ผู้บริหารควรตัดสินใจในสัปดาห์นี้</div></div></div>
+            <div class="card-body"><div class="list" id="policyList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-supervision">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">บันทึกนิเทศ</h1>
+            <div class="page-desc">ผู้บริหารหรือหัวหน้าวิชาการบันทึกการนิเทศของโรงเรียนตนเอง</div>
+          </div>
+        </div>
+
+
+<div class="grid-2">
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">แบบบันทึกนิเทศ</div><div class="card-sub">สังเกต 15 นาที และ Coaching Log</div></div></div>
+            <div class="card-body">
+              <div class="form-row">
+                <div class="field"><label>โรงเรียน</label><select class="select" id="supSchool"></select></div>
+                <div class="field"><label>วันที่</label><input class="input" type="date" id="supDate"></div>
+              </div>
+              <div class="form-row">
+                <div class="field"><label>ประเภท</label><select class="select" id="supType"><option value="observation">สังเกต 15 นาที</option><option value="coaching">Coaching Log</option></select></div>
+                <div class="field"><label>ชั้นเรียน / ครูที่นิเทศ</label><select class="select" id="supTarget"></select></div>
+              </div>
+              <div class="form-row">
+                <div class="field" id="supScoreField"><label>คะแนนจากเครื่องมือ</label><input class="input" type="number" min="0" max="100" id="supScore" placeholder="คำนวณอัตโนมัติ" readonly></div>
+                <div class="field"><label>วันติดตาม</label><input class="input" type="date" id="supFollow"></div>
+              </div>
+              <div class="tool-panel" id="supToolPanel"></div>
+              <div class="field" id="supFindingField"><label id="supFindingLabel">ข้อค้นพบ</label><textarea class="textarea" id="supFinding" placeholder="ข้อมูลจากการสังเกตหรือการโค้ช"></textarea></div>
+              <div class="field" id="supNextField"><label id="supNextLabel">Next Step</label><textarea class="textarea" id="supNext" placeholder="การดำเนินการถัดไปที่ชัดเจนและวัดผลได้"></textarea></div>
+              <div class="toolbar"><button class="btn primary" id="saveSupBtn">บันทึกนิเทศ</button><button class="btn" id="clearSupBtn">ล้างฟอร์ม</button></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><div><div class="card-title">ประวัติการนิเทศ</div><div class="card-sub">ตามขอบเขตสิทธิ์</div></div></div>
+            <div class="card-body"><div class="list" id="supervisionList"></div></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page" id="page-report">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">รายงาน</h1>
+            <div class="page-desc">สรุปสำหรับโรงเรียนหรือภาพรวมเขตพื้นที่การศึกษา</div>
+          </div>
+          <div class="toolbar"><button class="btn primary" id="printBtn">พิมพ์ / บันทึก PDF</button></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">รายงานสรุปผลการนิเทศและคัดกรอง</div><div class="card-sub" id="reportScope">-</div></div></div>
+          <div class="card-body" id="reportBody"></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-accounts">
+        <div class="page-head">
+          <div>
+            <h1 class="page-title">บัญชีผู้ใช้</h1>
+            <div class="page-desc">รายชื่อ username ที่ระบบสร้างจากข้อมูลโรงเรียนจริง ใช้สำหรับแจกบัญชีเริ่มต้น</div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">บัญชีทั้งหมด</div><div class="card-sub" id="accountsSub">-</div></div>
+          </div>
+          <div class="card-body table-wrap">
+            <table>
+              <thead><tr><th>Username</th><th>Password</th><th>บทบาท</th><th>โรงเรียน</th><th>อำเภอ</th><th>กลุ่มโรงเรียน</th></tr></thead>
+              <tbody id="accountsRows"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <footer class="app-footer">
+        <div>Copyright © 2026 <span class="footer-owner">Mr.Jenpon Janchuea</span>. All rights reserved.</div>
+        <div><span class="footer-muted">System:</span> School Internal Supervision. <span class="footer-muted">Powered by</span> Smart Supervisor.</div>
+      </footer>    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'school_supervision_v1';
+    const SESSION_KEY = 'school_supervision_session_v1';
+    const todayISO = () => new Date().toISOString().slice(0, 10);
+    const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+    const schoolMaster = [
+      {
+            "id": 1,
+            "name": "บ้านน้ำริน (คุรุราษฎร์รังสรรค์)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 2,
+            "name": "บ้านปง(วัฒนาวิทยาคาร)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 3,
+            "name": "ปากจอกวิทยา",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 4,
+            "name": "บ้านวังเลียง",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 5,
+            "name": "บ้านอ้ายลิ่ม(ลิ่มราษฎร์สามัคคี)",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 6,
+            "name": "ประชารัฐวิทยาคาร",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 7,
+            "name": "บ้านแม่รัง (จัดสรรราษฎร์สงเคราะห์)",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 8,
+            "name": "บ้านค้างตะนะวิทยา",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 9,
+            "name": "บ้านนาตุ้ม(คุรุราษฎร์วิทยานุสรณ์)",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 10,
+            "name": "บ้านแม่หลู้(รัฐราษฎร์รังสรรค์)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 11,
+            "name": "บ้านบ่อ",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 12,
+            "name": "อนุสรณ์รัฐประชา",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 13,
+            "name": "บ้านปิน(ปินประชาราษฎร์)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 14,
+            "name": "บ้านทุ่งตากล้า(คุรุราษฎร์บำรุงวิทย์)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 15,
+            "name": "บ้านปากกาง(ประชาราษฎร์รังสฤษฏ์)",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 16,
+            "name": "บ้านแม่ปาน(แม่ปานประชาสงเคราะห์)",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 17,
+            "name": "บ้านเหล่า(รัฐราษฎร์บำรุง )",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 18,
+            "name": "บ้านแหลง(คุรุประชาสามัคคี)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 19,
+            "name": "บ้านแป้น(รัฐราษฎร์วิทยา)",
+            "amphoe": "ลอง",
+            "district": "เวียงปิ่นทอง"
+      },
+      {
+            "id": 20,
+            "name": "บ้านแม่จองไฟ(รัฐราษฎร์พัฒนา)",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 21,
+            "name": "บ้านดอนมูล(สุวรรณสาราษฎร์บำรุง)",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 22,
+            "name": "บ้านนาหลวง(สำนักงานสลากกินแบ่งสงเคราะห์387)",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 23,
+            "name": "อนุบาลจรูญลองรัตนาคาร",
+            "amphoe": "ลอง",
+            "district": "ห้วยอ้อ"
+      },
+      {
+            "id": 24,
+            "name": "บ้านนาอุ่นน่อง(ประชารัฐวิทยาคาร)",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 25,
+            "name": "บ้านไผ่ล้อม(สำนักงานสลากกินแบ่งสงเคราะห์ 46)",
+            "amphoe": "ลอง",
+            "district": "ทุ่งทองนที"
+      },
+      {
+            "id": 26,
+            "name": "บ้านหัวดง",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 27,
+            "name": "ชุมชนบ้านบวกโป่ง(พรหมราษฎร์อุปถัมภ์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 28,
+            "name": "วัดมงคลถาวร(มงคลวิทยาสรรค์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 29,
+            "name": "บ้านกาศ(วัฒนาประชานุกูล)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 30,
+            "name": "บ้านปงท่าข้าม(ปงประชานุกูล)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 31,
+            "name": "บ้านปงหัวหาด(หัวหาดราษฎร์บำรุง)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 32,
+            "name": "บ้านน้ำฮอก(รัฐราษฎร์วิทยา)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 33,
+            "name": "บ้านเหล่า(พิชัยศิริราษฎร์รังสรรค์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 34,
+            "name": "วัดสิทธิวิมล(สุวรรณราษฎร์ปัญญา)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 35,
+            "name": "วัดพระหลวง(อภิชัยราษฎร์สงเคราะห์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 36,
+            "name": "วัดตอนิมิตร(สิทธิราษฎร์รังสรรค์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 37,
+            "name": "บ้านเวียงทอง(เวียงทองวิทยาคาร)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 38,
+            "name": "บ้านวังวน(ราษฎร์พิทยา)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 39,
+            "name": "บ้านสบสาย(จันทรพัฒน์ประชาสรรค์)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 40,
+            "name": "สูงเม่นวิทยาคาร",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 41,
+            "name": "วัดสร่างโศก",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 42,
+            "name": "วัดโชคเกษม(เกษมราษฎร์บำรุง)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นพัฒนา"
+      },
+      {
+            "id": 43,
+            "name": "บ้านดอนชัย(กันทราษฎร์วิทยาคาร)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 44,
+            "name": "ช่องลมจันทิมาประชาพิทักษ์",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 45,
+            "name": "วัดศรีดอก(ประชาพัฒนา)",
+            "amphoe": "สูงเม่น",
+            "district": "สูงเม่นบูรพา"
+      },
+      {
+            "id": 46,
+            "name": "เด่นทัพชัย",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 47,
+            "name": "เด่นไชยประชานุกูล",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 48,
+            "name": "บ้านบ่อแก้ว",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 49,
+            "name": "บ้านปางเคาะ",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 50,
+            "name": "บ้านปากปาน(สีมารัตน์วิทยานุสรณ์)",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 51,
+            "name": "ชุมชนบ้านปงป่าหวาย",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 52,
+            "name": "บ้านสวนหลวง (สวนหลวงวิทยายน)",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 53,
+            "name": "บ้านแม่จั๊วะ(ประชาราษฎร์รังสรรค์ )",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 54,
+            "name": "บ้านห้วยไร่ (รัฐราษฎร์อนุกูล)",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 55,
+            "name": "บ้านห้วยลากปืน",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 56,
+            "name": "บ้านน้ำแรม (รัฐราษฎร์อนุเคราะห์)",
+            "amphoe": "เด่นชัย",
+            "district": "เด่นชัยล้านนา"
+      },
+      {
+            "id": 57,
+            "name": "บ้านแม่แปง",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 58,
+            "name": "บ้านนาปลากั้ง",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 59,
+            "name": "บ้านวังลึก",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 60,
+            "name": "บ้านเปาปมดงยาง(มิตรภาพที่ 155)",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 61,
+            "name": "บ้านไร่หลวง",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 62,
+            "name": "บ้านนาพูน",
+            "amphoe": "วังชิ้น",
+            "district": "นาพูน"
+      },
+      {
+            "id": 63,
+            "name": "บ้านป่าสักปางไม้",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 64,
+            "name": "บ้านแม่กระต๋อม",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 65,
+            "name": "บ้านค้างใจ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 66,
+            "name": "บ้านแม่สิน",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 67,
+            "name": "บ้านสบป้าก",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 68,
+            "name": "บ้านสลก",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 69,
+            "name": "ชุมชนบ้านแม่ป้าก",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 70,
+            "name": "บ้านแม่บงใต้",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 71,
+            "name": "บ้านวังกวาง",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 72,
+            "name": "บ้านค้างปินใจ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 73,
+            "name": "บ้านปางมะโอ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 74,
+            "name": "บ้านแม่แฮด",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 75,
+            "name": "บ้านแม่ตื้ด",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 76,
+            "name": "บ้านป่าคาป่าม่วง",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 77,
+            "name": "บ้านปางไฮ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 78,
+            "name": "บ้านวังชิ้น",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 79,
+            "name": "บ้านวังเบอะ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 80,
+            "name": "บ้านหาดรั่ว",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 81,
+            "name": "บ้านใหม่(สมบัติทวีประชาสรรค์)",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 82,
+            "name": "บ้านนาใหม่",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงโกศัย"
+      },
+      {
+            "id": 83,
+            "name": "บ้านแพะทุ่งเจริญ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 84,
+            "name": "บ้านแม่ขมิง",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 85,
+            "name": "บ้านม่วงคำ",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      },
+      {
+            "id": 86,
+            "name": "ชุมชนบ้านแม่หละป่าป๋วย",
+            "amphoe": "วังชิ้น",
+            "district": "เวียงด้งนคร"
+      }
+];
+
+    const users = [
+      { username: 'director', password: '1234', name: 'ผอ.กลุ่มนิเทศ', role: 'district_director', schoolId: null },
+      { username: 'admin1', password: '1234', name: 'ผู้บริหาร' + schoolMaster[0].name, role: 'school_admin', schoolId: 1 },
+      { username: 'academic1', password: '1234', name: 'หัวหน้าวิชาการ' + schoolMaster[0].name, role: 'academic_head', schoolId: 1 },
+      { username: 'teacher1', password: '1234', name: 'ครู' + schoolMaster[0].name, role: 'teacher', schoolId: 1 },
+      ...schoolMaster.flatMap(s => {
+        const code = String(s.id).padStart(3, '0');
+        return [
+          { username: 'sch' + code + '_admin', password: '1234', name: 'ผู้บริหาร' + s.name, role: 'school_admin', schoolId: s.id },
+          { username: 'sch' + code + '_academic', password: '1234', name: 'หัวหน้าวิชาการ' + s.name, role: 'academic_head', schoolId: s.id },
+          { username: 'sch' + code + '_teacher', password: '1234', name: 'ครู' + s.name, role: 'teacher', schoolId: s.id }
+        ];
+      })
+    ];
+
+    const defaultState = {
+      role: 'district_director',
+      activeSchoolId: 1,
+      version: 2,
+      schools: schoolMaster,
+      screenings: [],
+      supervisions: [],
+      snVisits: [],
+      dashboardFilters: { view: 'all', group: 'all', school: 'all', color: 'all', status: 'all' }
+    };
+
+    let state = loadState();
+    let session = loadSession();
+
+    const roleNames = {
+      district_director: 'ผอ.กลุ่มนิเทศ',
+      school_admin: 'ผู้บริหารโรงเรียน',
+      academic_head: 'หัวหน้าวิชาการ',
+      teacher: 'ครู'
+    };
+    const supTypeNames = {
+      observation: 'สังเกต 15 นาที',
+      coaching: 'Coaching Log'
+    };
+
+    function supabaseConfig() {
+      const config = window.SMART_SUPERVISION_CONFIG || {};
+      return {
+        url: config.SUPABASE_URL || '',
+        anonKey: config.SUPABASE_ANON_KEY || ''
+      };
+    }
+    function hasSupabaseConfig() {
+      const config = supabaseConfig();
+      return !!(config.url && config.anonKey && window.supabase);
+    }
+    let supabaseDb = null;
+    function getSupabaseClient() {
+      if (!hasSupabaseConfig()) return null;
+      if (!supabaseDb) {
+        const config = supabaseConfig();
+        supabaseDb = window.supabase.createClient(config.url, config.anonKey);
+      }
+      return supabaseDb;
+    }
+    function usernameToEmail(username) {
+      return String(username || '').trim().toLowerCase() + '@phrae2-supervision.local';
+    }
+
+    function usingSupabase() {
+      return !!getSupabaseClient();
+    }
+    function mapSchool(row) {
+      return { id: row.id, name: row.name, amphoe: row.amphoe || '', district: row.school_group || '' };
+    }
+    function mapScreening(row) {
+      return {
+        id: row.id,
+        schoolId: row.school_id,
+        teacher: row.teacher_name,
+        week: row.week_label,
+        classroom: row.classroom || '',
+        green: row.green || 0,
+        yellow: row.yellow || 0,
+        red: row.red || 0,
+        note: row.note || '',
+        status: row.status || 'pending',
+        approvalNote: row.approval_note || '',
+        approvedAt: row.approved_at || null,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at,
+        createdBy: row.created_by
+      };
+    }
+    function mapSupervision(row) {
+      return {
+        id: row.id,
+        schoolId: row.school_id,
+        type: row.type,
+        date: row.date,
+        target: row.target_label || row.target_text || '',
+        targetKey: row.target_key || '',
+        score: row.score === null || row.score === undefined ? null : Number(row.score),
+        followup: row.follow_up_date,
+        finding: row.findings || '',
+        nextStep: row.next_step || '',
+        toolData: row.rubric_scores || null,
+        coachingLog: row.coaching_log || null,
+        rubricVersion: row.rubric_version || null,
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+      };
+    }
+    function mapSnVisit(row) {
+      return {
+        id: row.id,
+        schoolId: row.school_id,
+        date: row.date,
+        teacher: row.teacher_name,
+        supervisor: row.supervisor_name,
+        mode: row.mode,
+        evidence: row.evidence,
+        topic: row.topic || '',
+        nextStep: row.next_step || '',
+        createdAt: row.created_at,
+        updatedAt: row.updated_at
+      };
+    }
+    async function refreshSupabaseState() {
+      const client = getSupabaseClient();
+      if (!client || !session) return false;
+      const [schoolsRes, screeningsRes, supervisionsRes, snVisitsRes] = await Promise.all([
+        client.from('schools').select('id,name,amphoe,school_group').order('id', { ascending: true }),
+        client.from('weekly_screenings').select('*').order('updated_at', { ascending: false }),
+        client.from('supervision_logs').select('*').order('date', { ascending: false }),
+        client.from('sn_visits').select('*').order('date', { ascending: false })
+      ]);
+      const error = schoolsRes.error || screeningsRes.error || supervisionsRes.error || snVisitsRes.error;
+      if (error) throw error;
+      state.schools = (schoolsRes.data || []).map(mapSchool);
+      state.screenings = (screeningsRes.data || []).map(mapScreening);
+      state.supervisions = (supervisionsRes.data || []).map(mapSupervision);
+      state.snVisits = (snVisitsRes.data || []).map(mapSnVisit);
+      if (!state.schools.some(s => s.id === Number(state.activeSchoolId))) {
+        state.activeSchoolId = session.schoolId || state.schools[0]?.id || 1;
+      }
+      saveState();
+      return true;
+    }
+    async function renderAllFromSupabase() {
+      if (!usingSupabase() || !session) {
+        renderAll();
+        return;
+      }
+      try {
+        await refreshSupabaseState();
+      } catch (err) {
+        console.warn('Supabase refresh failed', err);
+        toast('โหลดข้อมูลจาก Supabase ไม่สำเร็จ ใช้ข้อมูลในเครื่องชั่วคราว');
+      }
+      renderAll();
+    }
+
+    function clone(value) { return JSON.parse(JSON.stringify(value)); }
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return clone(defaultState);
+        const parsed = JSON.parse(raw);
+        const next = Object.assign(clone(defaultState), parsed);
+        if (parsed.version !== defaultState.version) {
+          next.version = defaultState.version;
+          next.schools = clone(defaultState.schools);
+          if (!next.schools.some(s => s.id === Number(next.activeSchoolId))) next.activeSchoolId = 1;
+        }
+        return next;
+      } catch (_) {
+        return clone(defaultState);
+      }
+    }
+    function loadSession() {
+      try {
+        const raw = localStorage.getItem(SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (parsed && parsed.username && parsed.name && parsed.role !== undefined) {
+          return { username: parsed.username, name: parsed.name, role: parsed.role, schoolId: parsed.schoolId ?? null };
+        }
+        const user = users.find(u => u.username === parsed.username);
+        return user ? { username: user.username, name: user.name, role: user.role, schoolId: user.schoolId } : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function saveSession(user) {
+      session = { username: user.username, name: user.name, role: user.role, schoolId: user.schoolId };
+      localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+      state.role = user.role;
+      if (user.schoolId) state.activeSchoolId = user.schoolId;
+      saveState();
+    }
+    function clearSession() {
+      session = null;
+      localStorage.removeItem(SESSION_KEY);
+    }
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function visibleSchools() {
+      if (state.role === 'district_director') return state.schools;
+      return state.schools.filter(s => s.id === Number(state.activeSchoolId));
+    }
+    function visibleSchoolIds() {
+      return visibleSchools().map(s => s.id);
+    }
+    function activeSchool() {
+      return state.schools.find(s => s.id === Number(state.activeSchoolId)) || state.schools[0];
+    }
+    function canApprove() {
+      return ['district_director', 'school_admin', 'academic_head'].includes(state.role);
+    }
+    function canSupervise() {
+      return ['district_director', 'school_admin', 'academic_head'].includes(state.role);
+    }
+    function percent(part, total) {
+      return total > 0 ? Math.round(part / total * 100) : 0;
+    }
+    function weekValue(date = new Date()) {
+      const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
+      const day = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - day);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const week = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return d.getUTCFullYear() + '-W' + String(week).padStart(2, '0');
+    }
+    function toast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+
+    function latestApprovedForSchool(schoolId) {
+      const rows = state.screenings
+        .filter(r => r.schoolId === schoolId && r.status === 'approved')
+        .sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''));
+      return rows[0] || state.screenings
+        .filter(r => r.schoolId === schoolId)
+        .sort((a, b) => (b.updatedAt || b.createdAt || '').localeCompare(a.updatedAt || a.createdAt || ''))[0];
+    }
+    function aggregateSchool(schoolId) {
+      const latest = latestApprovedForSchool(schoolId);
+      if (!latest) return { green: 0, yellow: 0, red: 0, total: 0, redPct: 0, status: 'no-data' };
+      const total = latest.green + latest.yellow + latest.red;
+      return { ...latest, total, redPct: percent(latest.red, total) };
+    }
+    function classGroupKey(row) {
+      return [row.schoolId, row.classroom || '', row.teacher || ''].join('|');
+    }
+    function classGroupLabel(row) {
+      return row.classroom || row.teacher || 'ไม่ระบุชั้นเรียน';
+    }
+    function latestClassroomGroups() {
+      const grouped = {};
+      scopeScreenings().forEach(row => {
+        const key = classGroupKey(row);
+        grouped[key] = grouped[key] || [];
+        grouped[key].push(row);
+      });
+      return Object.values(grouped).map(rows => {
+        rows.sort((a, b) => {
+          const weekCompare = String(b.week || '').localeCompare(String(a.week || ''));
+          if (weekCompare) return weekCompare;
+          return String(b.updatedAt || b.createdAt || '').localeCompare(String(a.updatedAt || a.createdAt || ''));
+        });
+        const latest = rows[0];
+        const total = latest.green + latest.yellow + latest.red;
+        return { ...latest, total, redPct: percent(latest.red, total), history: rows };
+      }).sort((a, b) => String(a.classroom || a.teacher || '').localeCompare(String(b.classroom || b.teacher || ''), 'th'));
+    }
+    function dashboardFilterState() {
+      state.dashboardFilters = Object.assign({ view: 'all', group: 'all', school: 'all', color: 'all', status: 'all' }, state.dashboardFilters || {});
+      return state.dashboardFilters;
+    }
+    function districtGroups() {
+      return [...new Set(state.schools.map(s => s.district || '-'))].sort((a, b) => String(a).localeCompare(String(b), 'th'));
+    }
+    function populateDashboardFilterControls() {
+      const panel = document.getElementById('districtDashboardFilters');
+      if (!panel) return;
+      const isDistrict = state.role === 'district_director';
+      panel.classList.toggle('hidden', !isDistrict);
+      document.getElementById('districtDashboardInsights')?.classList.toggle('hidden', !isDistrict);
+      if (!isDistrict) return;
+      const filters = dashboardFilterState();
+      const groupEl = document.getElementById('dashGroup');
+      const schoolEl = document.getElementById('dashSchool');
+      groupEl.innerHTML = '<option value="all">ทุกกลุ่มโรงเรียน</option>' + districtGroups().map(g => `<option value="${escapeHtml(g)}">${escapeHtml(g)}</option>`).join('');
+      schoolEl.innerHTML = '<option value="all">ทุกโรงเรียน</option>' + state.schools.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      ['dashView','dashGroup','dashSchool','dashColor','dashStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el && filters[id.replace('dash','').toLowerCase()] !== undefined) el.value = filters[id.replace('dash','').toLowerCase()];
+      });
+      if (![...groupEl.options].some(o => o.value === filters.group)) filters.group = 'all';
+      if (![...schoolEl.options].some(o => o.value === String(filters.school))) filters.school = 'all';
+      groupEl.value = filters.group;
+      schoolEl.value = String(filters.school);
+    }
+    function updateDashboardFilter(event) {
+      const filters = dashboardFilterState();
+      const key = event.target.id.replace('dash', '').toLowerCase();
+      filters[key] = event.target.value;
+      if (key === 'view' && filters.view === 'all') { filters.group = 'all'; filters.school = 'all'; }
+      if (key === 'view' && filters.view === 'group') filters.school = 'all';
+      if (key === 'view' && filters.view === 'school') filters.group = 'all';
+      if (key === 'group' && filters.group !== 'all') { filters.view = 'group'; filters.school = 'all'; }
+      if (key === 'school' && filters.school !== 'all') { filters.view = 'school'; filters.group = 'all'; }
+      saveState();
+      renderDashboard();
+    }
+    function resetDashboardFilters() {
+      state.dashboardFilters = { view: 'all', group: 'all', school: 'all', color: 'all', status: 'all' };
+      saveState();
+      renderDashboard();
+      toast('ล้างตัวกรอง Dashboard แล้ว');
+    }
+    function dashboardFilteredSchools() {
+      if (state.role !== 'district_director') return visibleSchools();
+      const filters = dashboardFilterState();
+      return state.schools.filter(s => {
+        if ((filters.view === 'group' || filters.group !== 'all') && filters.group !== 'all' && s.district !== filters.group) return false;
+        if ((filters.view === 'school' || filters.school !== 'all') && filters.school !== 'all' && String(s.id) !== String(filters.school)) return false;
+        return true;
+      });
+    }
+    function applyDashboardRowFilters(rows) {
+      if (state.role !== 'district_director') return rows;
+      const filters = dashboardFilterState();
+      return rows.filter(row => {
+        if (filters.status !== 'all' && row.status !== filters.status) return false;
+        if (filters.color === 'red' && !(row.red > 0)) return false;
+        if (filters.color === 'yellow' && !(row.yellow > 0)) return false;
+        if (filters.color === 'green' && !(row.green > 0)) return false;
+        if (filters.color === 'no-data' && row.status !== 'no-data') return false;
+        return true;
+      });
+    }
+
+    function dashboardSummaryRows() {
+  if (state.role === 'district_director') {
+    const rows = dashboardFilteredSchools().map(s => {
+      const a = aggregateSchool(s.id);
+      return {
+        key: String(s.id),
+        schoolId: s.id,
+        title: s.name,
+        sub: s.district,
+        green: a.green || 0,
+        yellow: a.yellow || 0,
+        red: a.red || 0,
+        total: a.total || 0,
+        redPct: a.redPct || 0,
+        status: a.status || 'no-data'
+      };
+    });
+    return applyDashboardRowFilters(rows);
+  }
+  return latestClassroomGroups().map(r => ({
+    key: classGroupKey(r),
+    schoolId: r.schoolId,
+    title: classGroupLabel(r),
+    sub: r.teacher || schoolName(r.schoolId),
+    green: r.green || 0,
+    yellow: r.yellow || 0,
+    red: r.red || 0,
+    total: r.total || 0,
+    redPct: r.redPct || 0,
+    status: r.status || 'no-data',
+    week: r.week
+  }));
+}
+
+    function supervisionTargetOptions() {
+      const groups = latestClassroomGroups();
+      if (!groups.length) return '<option value="">ยังไม่มีข้อมูลคัดกรองจากครู</option>';
+      return '<option value="">เลือกชั้นเรียน/ครูจากข้อมูลคัดกรอง</option>' + groups.map(r => {
+        const label = `${classGroupLabel(r)} · ${r.teacher || schoolName(r.schoolId)}${r.week ? ' · ' + r.week : ''}`;
+        return `<option value="${escapeHtml(classGroupKey(r))}">${escapeHtml(label)}</option>`;
+      }).join('');
+    }
+    function supervisionTargetLabel(key) {
+      const group = latestClassroomGroups().find(r => classGroupKey(r) === key);
+      return group ? `${classGroupLabel(group)} · ${group.teacher || schoolName(group.schoolId)}` : '';
+    }
+    function supervisionLogMatchesRow(log, row) {
+      if (log.targetKey && row.key) return log.targetKey === row.key;
+      if (state.role === 'district_director') return log.schoolId === row.schoolId;
+      const target = String(log.target || '');
+      return log.schoolId === row.schoolId && (target.includes(row.title) || target.includes(row.sub || '') || target.includes(String(row.title || '').split(' ')[0]));
+    }
+    function scopeScreenings() {
+      const ids = visibleSchoolIds();
+      return state.screenings.filter(r => ids.includes(r.schoolId));
+    }
+    function scopeSupervisions() {
+      const ids = visibleSchoolIds();
+      return state.supervisions.filter(r => ids.includes(r.schoolId));
+    }
+    function scopeSnVisits() {
+      const ids = visibleSchoolIds();
+      return (state.snVisits || []).filter(r => ids.includes(r.schoolId));
+    }
+
+    async function init() {
+      bindEvents();
+      if (session) {
+        await applySession();
+        showApp();
+      } else {
+        showLogin();
+      }
+    }
+
+
+    function bindEvents() {
+      document.getElementById('loginBtn').addEventListener('click', login);
+      document.getElementById('loginPassword').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+      document.getElementById('loginUsername').addEventListener('keydown', e => { if (e.key === 'Enter') login(); });
+      document.getElementById('logoutBtn').addEventListener('click', logout);
+      document.querySelectorAll('#nav button').forEach(btn => {
+        btn.addEventListener('click', () => navigate(btn.dataset.page));
+      });
+      document.getElementById('roleSelect').addEventListener('change', e => {
+        if (session && session.role !== 'district_director') {
+          e.target.value = state.role;
+          toast('บทบาทถูกกำหนดจากบัญชีผู้ใช้');
+          return;
+        }
+        state.role = e.target.value;
+        saveState();
+        populateControls();
+        renderAll();
+      });
+      document.getElementById('schoolSelect').addEventListener('change', e => {
+        if (session && session.role !== 'district_director') {
+          e.target.value = state.activeSchoolId;
+          toast('โรงเรียนถูกกำหนดจากบัญชีผู้ใช้');
+          return;
+        }
+        state.activeSchoolId = Number(e.target.value);
+        saveState();
+        populateControls();
+        renderAll();
+      });
+      document.getElementById('saveScreeningBtn').addEventListener('click', saveScreening);
+      document.getElementById('clearScreeningBtn').addEventListener('click', clearScreeningForm);
+      document.getElementById('saveSnVisitBtn').addEventListener('click', saveSnVisit);
+      document.getElementById('clearSnVisitBtn').addEventListener('click', clearSnVisitForm);
+      document.getElementById('saveSupBtn').addEventListener('click', saveSupervision);
+      document.getElementById('supType').addEventListener('change', renderSupervisionTool);
+      document.getElementById('clearSupBtn').addEventListener('click', clearSupervisionForm);
+      ['dashView','dashGroup','dashSchool','dashColor','dashStatus'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('change', updateDashboardFilter);
+      });
+      document.getElementById('resetDashFilters')?.addEventListener('click', resetDashboardFilters);
+      document.getElementById('seedBtn').addEventListener('click', seedSampleData);
+      document.getElementById('resetBtn').addEventListener('click', resetData);
+      document.getElementById('printBtn').addEventListener('click', () => window.print());
+      ['screenGreen','screenYellow','screenRed'].forEach(id => document.getElementById(id).addEventListener('input', renderScreeningPreview));
+    }
+
+    async function login() {
+      const username = document.getElementById('loginUsername').value.trim();
+      const password = document.getElementById('loginPassword').value;
+      const client = getSupabaseClient();
+      if (client) {
+        try {
+          const { data, error } = await client.auth.signInWithPassword({ email: usernameToEmail(username), password });
+          if (error) throw error;
+          const { data: profile, error: profileError } = await client
+            .from('profiles')
+            .select('username, full_name, role, school_id, is_active')
+            .eq('id', data.user.id)
+            .single();
+          if (profileError) throw profileError;
+          if (!profile || !profile.is_active) throw new Error('บัญชีนี้ถูกปิดใช้งาน');
+          saveSession({
+            username: profile.username,
+            name: profile.full_name,
+            role: profile.role,
+            schoolId: profile.school_id
+          });
+          await applySession();
+          showApp();
+          toast('เข้าสู่ระบบด้วย Supabase แล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase login failed', err);
+          toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+          return;
+        }
+      }
+      const user = users.find(u => u.username === username && u.password === password);
+      if (!user) {
+        toast('ชื่อผู้ใช้หรือรหัสผ่านไม่ถูกต้อง');
+        return;
+      }
+      saveSession(user);
+      await applySession();
+      showApp();
+      toast('เข้าสู่ระบบแล้ว');
+    }
+
+
+    async function logout() {
+      try {
+        const client = getSupabaseClient();
+        if (client) await client.auth.signOut();
+      } catch (err) {
+        console.warn('Supabase sign out failed', err);
+      }
+      clearSession();
+      document.getElementById('loginPassword').value = '';
+      showLogin();
+      toast('ออกจากระบบแล้ว');
+    }
+
+    async function applySession() {
+      if (!session) return;
+      state.role = session.role;
+      if (session.schoolId) state.activeSchoolId = session.schoolId;
+      saveState();
+      try {
+        if (usingSupabase()) await refreshSupabaseState();
+      } catch (err) {
+        console.warn('Supabase apply session refresh failed', err);
+      }
+      populateControls();
+      setDefaults();
+      renderAll();
+    }
+
+
+    function showLogin() {
+      document.getElementById('loginScreen').classList.remove('hidden');
+      document.getElementById('appShell').classList.add('hidden');
+      setTimeout(() => document.getElementById('loginUsername').focus(), 30);
+    }
+
+    function showApp() {
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('appShell').classList.remove('hidden');
+      document.getElementById('userPill').textContent = `${session.name} ยท ${roleNames[session.role]}`;
+      populateControls();
+      renderAllFromSupabase();
+    }
+
+
+    function navigate(page) {
+      if ((page === 'screening' || page === 'snvisit') && state.role !== 'teacher') {
+        page = 'dashboard';
+      }
+      document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+      document.getElementById('page-' + page).classList.add('active');
+      document.querySelectorAll('#nav button').forEach(btn => btn.classList.toggle('active', btn.dataset.page === page));
+      const titles = {
+        dashboard: ['Dashboard โรงเรียน', 'ภาพรวมตามสิทธิ์การใช้งาน'],
+        screening: ['คัดกรองรายสัปดาห์', 'ครูบันทึกและแก้ไขข้อมูลตามความรับผิดชอบ'],
+        snvisit: ['การได้รับการนิเทศจาก ศน.', 'ครูบันทึกหลักฐานเพื่อเทียบกับระบบระดับเขต'],
+        analysis: ['วิเคราะห์เชิงบริหาร', 'ลำดับความสำคัญและข้อเสนอเพื่อการตัดสินใจ'],
+        approval: ['อนุมัติข้อมูล', 'ตรวจข้อมูลก่อนใช้ในรายงานหลัก'],
+        supervision: ['บันทึกนิเทศ', 'บันทึกผลสังเกต 15 นาที และ Coaching Log'],
+        report: ['รายงาน', 'สรุปข้อมูลสำหรับโรงเรียนและเขตพื้นที่'],
+        accounts: ['บัญชีผู้ใช้', 'username สำหรับแต่ละบทบาทในโรงเรียน']
+      };
+      document.getElementById('topTitle').textContent = titles[page][0];
+      document.getElementById('topSub').textContent = titles[page][1];
+      renderAll();
+    }
+
+    function populateControls() {
+      document.getElementById('roleSelect').value = state.role;
+      const schoolOptions = state.schools.map(s => `<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');
+      ['schoolSelect','screenSchool','supSchool','snvSchool'].forEach(id => {
+        const el = document.getElementById(id);
+        el.innerHTML = schoolOptions;
+        el.value = state.activeSchoolId;
+        const scoped = state.role !== 'district_director';
+        if (id !== 'schoolSelect') el.disabled = scoped;
+      });
+      document.getElementById('roleSelect').disabled = !!session && session.role !== 'district_director';
+      document.getElementById('schoolSelect').disabled = !!session && session.role !== 'district_director';
+      const scopeText = state.role === 'district_director' ? 'ทุกโรงเรียน' : (activeSchool()?.name || '-');
+      document.getElementById('scopeChip').textContent = roleNames[state.role] + ' · ' + scopeText;
+    }
+
+    function setDefaults() {
+      document.getElementById('screenWeek').value = weekValue();
+      document.getElementById('supDate').value = todayISO();
+      document.getElementById('snvDate').value = todayISO();
+      const next = new Date();
+      next.setDate(next.getDate() + 7);
+      document.getElementById('supFollow').value = next.toISOString().slice(0, 10);
+      renderSupervisionTool();
+    }
+
+    function renderAll() {
+      renderDashboard();
+      renderScreeningList();
+      renderSnVisits();
+      renderAnalysis();
+      renderApproval();
+      renderSupervision();
+      renderReport();
+      renderAccounts();
+      renderPermissions();
+    }
+
+    function renderPermissions() {
+      const approvePageBtn = document.querySelector('[data-page="approval"]');
+      const supPageBtn = document.querySelector('[data-page="supervision"]');
+      const accountsPageBtn = document.querySelector('[data-page="accounts"]');
+      const screeningPageBtn = document.querySelector('[data-page="screening"]');
+      const snVisitPageBtn = document.querySelector('[data-page="snvisit"]');
+      const analysisPageBtn = document.querySelector('[data-page="analysis"]');
+      approvePageBtn.disabled = !canApprove();
+      supPageBtn.disabled = !canSupervise();
+      accountsPageBtn.disabled = state.role !== 'district_director';
+      screeningPageBtn.classList.toggle('hidden', state.role !== 'teacher');
+      snVisitPageBtn.classList.toggle('hidden', state.role !== 'teacher');
+      analysisPageBtn.classList.toggle('hidden', !canSupervise());
+      document.getElementById('saveSupBtn').disabled = !canSupervise();
+      const activePage = document.querySelector('.page.active');
+      if (activePage && activePage.id === 'page-screening' && state.role !== 'teacher') {
+        navigate('dashboard');
+      }
+      if (activePage && activePage.id === 'page-snvisit' && state.role !== 'teacher') {
+        navigate('dashboard');
+      }
+      if (activePage && activePage.id === 'page-analysis' && !canSupervise()) {
+        navigate('dashboard');
+      }
+    }
+
+
+    function dashboardScopeText() {
+      if (state.role !== 'district_director') return activeSchool().name;
+      const filters = dashboardFilterState();
+      const bits = [];
+      if (filters.group !== 'all') bits.push(filters.group);
+      if (filters.school !== 'all') {
+        const school = state.schools.find(s => String(s.id) === String(filters.school));
+        if (school) bits.push(school.name);
+      }
+      if (filters.color !== 'all') bits.push({ red: 'เฉพาะกลุ่มแดง', yellow: 'เฉพาะกลุ่มเหลือง', green: 'เฉพาะกลุ่มเขียว', 'no-data': 'ยังไม่มีข้อมูล' }[filters.color]);
+      if (filters.status !== 'all') bits.push({ approved: 'อนุมัติแล้ว', pending: 'รออนุมัติ', returned: 'ส่งกลับแก้ไข', 'no-data': 'ยังไม่มีข้อมูล' }[filters.status]);
+      return bits.filter(Boolean).join(' / ') || 'ภาพรวมเขต';
+    }
+
+    function dashboardScopedSchoolIds(summaryRows) {
+      return new Set(summaryRows.map(row => row.schoolId).filter(Boolean));
+    }
+
+    function filterByDashboardScope(rows, ids) {
+      if (state.role !== 'district_director') return rows;
+      return rows.filter(row => ids.has(row.schoolId));
+    }
+
+    function renderChartRows(id, rows, emptyText) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (!rows.length) {
+        el.innerHTML = '<div class="chart-empty">' + escapeHtml(emptyText) + '</div>';
+        return;
+      }
+      el.innerHTML = rows.map(row => {
+        const width = Math.max(0, Math.min(100, Number(row.percent || 0)));
+        return '<div class="chart-row">' +
+          '<div class="chart-label">' + escapeHtml(row.label) + '</div>' +
+          '<div class="chart-track"><div class="chart-bar ' + escapeHtml(row.color || 'blue') + '" style="width:' + width + '%"></div></div>' +
+          '<div class="chart-value">' + escapeHtml(row.value) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    function renderDistrictDashboardInsights(summaryRows) {
+      const panel = document.getElementById('districtDashboardInsights');
+      if (!panel) return;
+      const isDistrict = state.role === 'district_director';
+      panel.classList.toggle('hidden', !isDistrict);
+      if (!isDistrict) return;
+
+      const totals = summaryRows.reduce((acc, row) => {
+        acc.green += row.green || 0;
+        acc.yellow += row.yellow || 0;
+        acc.red += row.red || 0;
+        return acc;
+      }, { green: 0, yellow: 0, red: 0 });
+      const colorMax = Math.max(totals.green, totals.yellow, totals.red, 1);
+      renderChartRows('colorChart', [
+        { label: 'เขียว', value: totals.green, color: 'green', percent: totals.green / colorMax * 100 },
+        { label: 'เหลือง', value: totals.yellow, color: 'amber', percent: totals.yellow / colorMax * 100 },
+        { label: 'แดง', value: totals.red, color: 'red', percent: totals.red / colorMax * 100 }
+      ], 'ยังไม่มีข้อมูลตามตัวกรอง');
+
+      const riskRows = summaryRows
+        .filter(row => row.total > 0)
+        .sort((a, b) => (b.redPct - a.redPct) || (b.red - a.red) || String(a.title).localeCompare(String(b.title), 'th'))
+        .slice(0, 10)
+        .map(row => ({ label: row.title, value: (row.redPct || 0) + '% (' + (row.red || 0) + ')', color: 'red', percent: row.redPct || 0 }));
+      renderChartRows('riskChart', riskRows, 'ยังไม่มีโรงเรียนที่มีข้อมูลคัดกรองตามตัวกรอง');
+
+      const statusCounts = summaryRows.reduce((acc, row) => {
+        acc[row.status || 'no-data'] = (acc[row.status || 'no-data'] || 0) + 1;
+        return acc;
+      }, { approved: 0, pending: 0, returned: 0, 'no-data': 0 });
+      const statusMax = Math.max(statusCounts.approved, statusCounts.pending, statusCounts.returned, statusCounts['no-data'], 1);
+      renderChartRows('statusChart', [
+        { label: 'อนุมัติแล้ว', value: statusCounts.approved, color: 'green', percent: statusCounts.approved / statusMax * 100 },
+        { label: 'รออนุมัติ', value: statusCounts.pending, color: 'amber', percent: statusCounts.pending / statusMax * 100 },
+        { label: 'ส่งกลับแก้ไข', value: statusCounts.returned, color: 'red', percent: statusCounts.returned / statusMax * 100 },
+        { label: 'ยังไม่มีข้อมูล', value: statusCounts['no-data'], color: 'blue', percent: statusCounts['no-data'] / statusMax * 100 }
+      ], 'ยังไม่มีสถานะข้อมูลตามตัวกรอง');
+    }
+
+    function renderDashboard() {
+  populateDashboardFilterControls();
+  const schoolScoped = state.role !== 'district_director';
+  const summaryRows = dashboardSummaryRows();
+  const scopedIds = dashboardScopedSchoolIds(summaryRows);
+  const screenings = filterByDashboardScope(scopeScreenings(), scopedIds);
+  const supervisions = filterByDashboardScope(scopeSupervisions(), scopedIds);
+  const snVisits = filterByDashboardScope(scopeSnVisits(), scopedIds);
+  const pending = screenings.filter(r => r.status === 'pending').length;
+  const confirmedSnVisits = snVisits.filter(r => r.evidence === 'confirmed').length;
+  const totals = summaryRows.reduce((acc, row) => {
+    acc.green += row.green || 0;
+    acc.yellow += row.yellow || 0;
+    acc.red += row.red || 0;
+    acc.total += row.total || 0;
+    return acc;
+  }, { green: 0, yellow: 0, red: 0, total: 0 });
+
+  const scopeMetric = document.getElementById('mSchools').closest('.metric');
+  scopeMetric.querySelector('.metric-label').textContent = schoolScoped ? 'ชั้นเรียน/ครูที่มีข้อมูล' : 'โรงเรียนตามตัวกรอง';
+  document.getElementById('mSchools').textContent = summaryRows.length;
+  document.getElementById('mScope').textContent = dashboardScopeText();
+  document.getElementById('mRed').textContent = percent(totals.red, totals.total) + '%';
+  document.getElementById('mPending').textContent = pending;
+  document.getElementById('mLogs').textContent = supervisions.length;
+  document.getElementById('mSnVisits').textContent = snVisits.length;
+  document.getElementById('mSnVisitNote').textContent = confirmedSnVisits + ' รายการมีหลักฐานยืนยัน';
+
+  const summaryCard = document.getElementById('schoolSummaryRows').closest('.card');
+  summaryCard.querySelector('.card-title').textContent = schoolScoped ? 'สรุปรายชั้นเรียน/ครู' : 'สรุปรายโรงเรียน';
+  summaryCard.querySelector('.card-sub').textContent = schoolScoped ? 'เขียว เหลือง แดง จากข้อมูลล่าสุดที่ครูบันทึก' : 'เขียว เหลือง แดง จากข้อมูลล่าสุดตามตัวกรอง';
+  summaryCard.querySelector('thead th:first-child').textContent = schoolScoped ? 'ชั้นเรียน / ครู' : 'โรงเรียน';
+  document.getElementById('schoolSummaryRows').innerHTML = summaryRows.map(row => {
+    const st = row.status === 'approved' ? '<span class="status approved">อนุมัติแล้ว</span>' : row.status === 'pending' ? '<span class="status pending">รออนุมัติ</span>' : row.status === 'returned' ? '<span class="status returned">ส่งกลับแก้ไข</span>' : '<span class="status returned">ยังไม่มีข้อมูล</span>';
+    const sub = schoolScoped && row.week ? (row.sub || '-') + ' · ' + row.week : row.sub;
+    return '<tr>' +
+      '<td><strong>' + escapeHtml(row.title) + '</strong><br><span style="color:var(--muted);font-size:12px">' + escapeHtml(sub || '-') + '</span></td>' +
+      '<td>' + (row.green || 0) + '</td>' +
+      '<td>' + (row.yellow || 0) + '</td>' +
+      '<td><strong style="color:var(--red)">' + (row.red || 0) + '</strong> <span style="color:var(--muted)">(' + (row.redPct || 0) + '%)</span></td>' +
+      '<td>' + st + '</td>' +
+    '</tr>';
+  }).join('') || '<tr><td colspan="5" class="empty">' + (schoolScoped ? 'ยังไม่มีข้อมูลรายชั้นเรียน/ครู' : 'ไม่พบข้อมูลตามตัวกรอง') + '</td></tr>';
+
+  renderDistrictDashboardInsights(summaryRows);
+
+  const activities = [
+    ...screenings.map(r => ({ kind: 'คัดกรอง', date: r.week, title: r.teacher, meta: schoolName(r.schoolId) + ' · แดง ' + percent(r.red, r.green + r.yellow + r.red) + '% · ' + statusText(r.status) })),
+    ...supervisions.map(r => ({ kind: supTypeNames[r.type], date: r.date, title: r.target || supervisionTargetLabel(r.targetKey) || '-', meta: schoolName(r.schoolId) + ' · Next: ' + (r.nextStep || '-') })),
+    ...snVisits.map(r => ({ kind: 'นิเทศจาก ศน.', date: r.date, title: r.teacher || '-', meta: schoolName(r.schoolId) + ' · ' + (r.supervisor || '-') + ' · ' + snEvidenceText(r.evidence) }))
+  ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 8);
+  renderList('recentActivity', activities, 'ยังไม่มีกิจกรรมล่าสุดตามตัวกรอง');
+
+  const snRows = snVisits
+    .slice()
+    .sort((a, b) => String(b.date).localeCompare(String(a.date)))
+    .slice(0, 6)
+    .map(r => ({
+      title: (r.teacher || '-') + ' · ' + (r.supervisor || 'ไม่ระบุ ศน.'),
+      date: r.date,
+      meta: schoolName(r.schoolId) + ' · ' + snModeText(r.mode) + ' · ' + snEvidenceText(r.evidence)
+    }));
+  renderList('snVisitDashboardList', snRows, 'ยังไม่มีหลักฐานการได้รับนิเทศจาก ศน. ตามตัวกรอง');
+}
+
+    function renderScreeningPreview() {}
+
+    async function saveScreening() {
+      const schoolId = Number(document.getElementById('screenSchool').value);
+      const week = document.getElementById('screenWeek').value;
+      const teacher = document.getElementById('screenTeacher').value.trim();
+      const classroom = document.getElementById('screenClass').value.trim();
+      const green = Math.max(0, Number(document.getElementById('screenGreen').value || 0));
+      const yellow = Math.max(0, Number(document.getElementById('screenYellow').value || 0));
+      const red = Math.max(0, Number(document.getElementById('screenRed').value || 0));
+      const total = green + yellow + red;
+      if (!schoolId || !week || !teacher || total === 0) {
+        toast('กรุณากรอกโรงเรียน สัปดาห์ ชื่อครู และจำนวนนักเรียน');
+        return;
+      }
+      const note = document.getElementById('screenNote').value.trim();
+      const client = getSupabaseClient();
+      if (client && session) {
+        try {
+          const payload = {
+            school_id: schoolId,
+            teacher_name: teacher,
+            week_label: week,
+            classroom,
+            green,
+            yellow,
+            red,
+            note,
+            status: 'pending'
+          };
+          const { error } = await client
+            .from('weekly_screenings')
+            .upsert(payload, { onConflict: 'school_id,week_label,teacher_name,classroom' });
+          if (error) throw error;
+          clearScreeningForm();
+          await renderAllFromSupabase();
+          toast('บันทึกข้อมูลคัดกรองลงฐานข้อมูลจริงแล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase save screening failed', err);
+          toast('บันทึกลง Supabase ไม่สำเร็จ');
+          return;
+        }
+      }
+      const existing = state.screenings.find(r => r.schoolId === schoolId && r.week === week && r.teacher === teacher && r.classroom === classroom);
+      const row = existing || { id: uid(), createdAt: new Date().toISOString() };
+      Object.assign(row, { schoolId, week, teacher, classroom, green, yellow, red, note, status: 'pending', updatedAt: new Date().toISOString() });
+      if (!existing) state.screenings.unshift(row);
+      saveState();
+      clearScreeningForm();
+      renderAll();
+      toast('บันทึกข้อมูลคัดกรองแล้ว รออนุมัติ');
+    }
+
+
+    function clearScreeningForm() {
+      document.getElementById('screenTeacher').value = '';
+      document.getElementById('screenClass').value = '';
+      document.getElementById('screenGreen').value = 0;
+      document.getElementById('screenYellow').value = 0;
+      document.getElementById('screenRed').value = 0;
+      document.getElementById('screenNote').value = '';
+      document.getElementById('screenWeek').value = weekValue();
+      document.getElementById('screenSchool').value = state.activeSchoolId;
+    }
+
+    async function saveSnVisit() {
+      const schoolId = Number(document.getElementById('snvSchool').value);
+      const date = document.getElementById('snvDate').value;
+      const teacher = document.getElementById('snvTeacher').value.trim();
+      const supervisor = document.getElementById('snvSupervisor').value.trim();
+      const mode = document.getElementById('snvMode').value;
+      const evidence = document.getElementById('snvEvidence').value;
+      const topic = document.getElementById('snvTopic').value.trim();
+      const nextStep = document.getElementById('snvNext').value.trim();
+
+      if (!schoolId || !date || !teacher || !supervisor) {
+        toast('กรุณากรอกโรงเรียน วันที่ ชื่อครู และชื่อศึกษานิเทศก์');
+        return;
+      }
+      const client = getSupabaseClient();
+      if (client && session) {
+        try {
+          const { error } = await client.from('sn_visits').insert({
+            school_id: schoolId,
+            date,
+            teacher_name: teacher,
+            supervisor_name: supervisor,
+            mode,
+            evidence,
+            topic,
+            next_step: nextStep
+          });
+          if (error) throw error;
+          clearSnVisitForm();
+          await renderAllFromSupabase();
+          toast('บันทึกการได้รับนิเทศจาก ศน. ลงฐานข้อมูลจริงแล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase save SN visit failed', err);
+          toast('บันทึกลง Supabase ไม่สำเร็จ');
+          return;
+        }
+      }
+
+      state.snVisits = state.snVisits || [];
+      state.snVisits.unshift({ id: uid(), schoolId, date, teacher, supervisor, mode, evidence, topic, nextStep, createdAt: new Date().toISOString() });
+      saveState();
+      clearSnVisitForm();
+      renderAll();
+      toast('บันทึกการได้รับนิเทศจาก ศน. แล้ว');
+    }
+
+
+    function clearSnVisitForm() {
+      document.getElementById('snvSchool').value = state.activeSchoolId;
+      document.getElementById('snvDate').value = todayISO();
+      document.getElementById('snvTeacher').value = '';
+      document.getElementById('snvSupervisor').value = '';
+      document.getElementById('snvMode').value = 'onsite';
+      document.getElementById('snvEvidence').value = 'confirmed';
+      document.getElementById('snvTopic').value = '';
+      document.getElementById('snvNext').value = '';
+    }
+
+    function renderSnVisits() {
+      const rows = scopeSnVisits()
+        .slice()
+        .sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')))
+        .slice(0, 30)
+        .map(r => ({
+          title: `${r.teacher || '-'} · ${r.supervisor || '-'}`,
+          date: r.date,
+          meta: `${schoolName(r.schoolId)} · ${snModeText(r.mode)} · ${snEvidenceText(r.evidence)}${r.topic ? ' · ' + r.topic : ''}`
+        }));
+      renderList('snVisitList', rows, 'ยังไม่มีข้อมูลการได้รับนิเทศจาก ศน.');
+    }
+
+    function snModeText(mode) {
+      const names = {
+        onsite: 'ลงพื้นที่ / สังเกตชั้นเรียน',
+        online: 'ออนไลน์',
+        plc: 'PLC / กลุ่มสาระ',
+        document: 'ตรวจเอกสาร/แผน/หลักฐาน'
+      };
+      return names[mode] || '-';
+    }
+
+    function snEvidenceText(evidence) {
+      const names = {
+        confirmed: 'มีหลักฐานยืนยัน',
+        pending: 'รอยืนยันกับ ศน.',
+        missing: 'ยังไม่มีหลักฐานแนบ'
+      };
+      return names[evidence] || '-';
+    }
+    function renderScreeningList() {
+      const rows = scopeScreenings().slice(0, 20).map(r => ({
+        title: `${r.teacher}${r.classroom ? ' · ' + r.classroom : ''}`,
+        date: r.week,
+        meta: `${schoolName(r.schoolId)} · เขียว ${r.green} · เหลือง ${r.yellow} · แดง ${r.red} (${percent(r.red, r.green + r.yellow + r.red)}%) · ${statusText(r.status)}`
+      }));
+      renderList('screeningList', rows, 'ยังไม่มีข้อมูลคัดกรอง');
+    }
+
+    function priorityItems() {
+      const sourceRows = state.role === 'district_director' ? scopeScreenings() : latestClassroomGroups();
+      return sourceRows
+        .map(r => {
+          const total = r.green + r.yellow + r.red;
+          const redPct = percent(r.red, total);
+          const relatedLogs = scopeSupervisions().filter(l => l.schoolId === r.schoolId && (!r.classroom || String(l.target || '').includes(r.classroom.split(' ')[0])));
+          const pendingPenalty = r.status === 'pending' ? 8 : r.status === 'returned' ? 12 : 0;
+          const noSupervisionPenalty = relatedLogs.length ? 0 : 10;
+          const score = redPct + pendingPenalty + noSupervisionPenalty;
+          return { ...r, total, redPct, score, relatedLogs };
+        })
+        .sort((a, b) => b.score - a.score);
+    }
+
+    function movementByGroup() {
+      const grouped = {};
+      scopeScreenings().forEach(r => {
+        const key = r.schoolId + '|' + (r.classroom || r.teacher || 'รวม');
+        grouped[key] = grouped[key] || [];
+        grouped[key].push(r);
+      });
+      return Object.values(grouped).map(rows => {
+        rows.sort((a, b) => String(a.week).localeCompare(String(b.week)));
+        const first = rows[0];
+        const last = rows[rows.length - 1];
+        const firstPct = percent(first.red, first.green + first.yellow + first.red);
+        const lastPct = percent(last.red, last.green + last.yellow + last.red);
+        return { first, last, firstPct, lastPct, delta: lastPct - firstPct, count: rows.length };
+      }).filter(x => x.count >= 2).sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta));
+    }
+
+    function renderAnalysis() {
+      const priorities = priorityItems();
+      const approved = scopeScreenings().filter(r => r.status === 'approved').length;
+      const avgRed = priorities.length ? Math.round(priorities.reduce((sum, r) => sum + r.redPct, 0) / priorities.length) : 0;
+      const highRisk = priorities.filter(r => r.redPct >= 30 || r.score >= 40).length;
+      const openFollow = scopeSupervisions().filter(l => l.followup && l.followup >= todayISO()).length;
+
+      setText('aHighRisk', highRisk);
+      setText('aAvgRed', avgRed + '%');
+      setText('aOpenFollow', openFollow);
+      setText('aApproved', approved);
+
+      const top = priorities.slice(0, 8);
+      const priorityTable = document.getElementById('priorityRows').closest('table');
+      priorityTable.querySelector('thead th:nth-child(2)').textContent = state.role === 'district_director' ? 'โรงเรียน / กลุ่ม' : 'ชั้นเรียน / ครู';
+      document.getElementById('priorityRows').innerHTML = top.length ? top.map((r, i) => {
+        const status = r.redPct >= 35 ? '<span class="status returned">เร่งด่วน</span>' : r.redPct >= 25 ? '<span class="status pending">เฝ้าระวัง</span>' : '<span class="status approved">ติดตามปกติ</span>';
+        const action = r.redPct >= 35 ? 'ลงนิเทศ/Coaching ภายในสัปดาห์นี้' : r.redPct >= 25 ? 'จัด mini PLC และติดตามรายสัปดาห์' : 'รักษามาตรการและเก็บหลักฐานต่อ';
+        return `<tr>
+          <td>${i + 1}</td>
+          <td><strong>${escapeHtml(state.role === 'district_director' ? schoolName(r.schoolId) : classGroupLabel(r))}</strong><br><span style="color:var(--muted);font-size:12px">${escapeHtml(state.role === 'district_director' ? (r.classroom || r.teacher || '-') : (r.teacher || schoolName(r.schoolId)))}</span></td>
+          <td><strong style="color:var(--red)">${r.redPct}%</strong></td>
+          <td>${status}</td>
+          <td>${action}</td>
+        </tr>`;
+      }).join('') : '<tr><td colspan="5" class="empty">ยังไม่มีข้อมูลสำหรับวิเคราะห์</td></tr>';
+
+      const impact = scopeSupervisions().slice(0, 8).map(log => {
+        const rows = scopeScreenings().filter(r => r.schoolId === log.schoolId).sort((a, b) => String(b.week).localeCompare(String(a.week)));
+        const latest = rows[0];
+        const redText = latest ? `แดงล่าสุด ${percent(latest.red, latest.green + latest.yellow + latest.red)}%` : 'ยังไม่มีข้อมูลคัดกรองหลังนิเทศ';
+        const followText = log.followup ? `ติดตาม ${log.followup}` : 'ยังไม่ได้กำหนดวันติดตาม';
+        return { title: `${supTypeNames[log.type]} · ${log.target || schoolName(log.schoolId)}`, date: log.date, meta: `${schoolName(log.schoolId)} · ${redText} · ${followText}` };
+      });
+      renderList('impactList', impact, 'ยังไม่มีบันทึกนิเทศให้วิเคราะห์ผลกระทบ');
+
+      const movements = movementByGroup().slice(0, 8).map(m => {
+        const direction = m.delta < 0 ? 'ดีขึ้น' : m.delta > 0 ? 'แย่ลง' : 'คงที่';
+        return { title: `${schoolName(m.last.schoolId)} · ${m.last.classroom || m.last.teacher || '-'}`, date: m.last.week, meta: `แดงจาก ${m.firstPct}% เป็น ${m.lastPct}% · ${direction} ${Math.abs(m.delta)} จุด` };
+      });
+      renderList('trendList', movements, 'ต้องมีข้อมูลอย่างน้อย 2 สัปดาห์จึงจะแสดงแนวโน้ม');
+
+      const policies = buildPolicyActions(priorities, movements, openFollow);
+      renderList('policyList', policies, 'ยังไม่มีข้อเสนอเชิงนโยบาย');
+    }
+
+    function buildPolicyActions(priorities, movements, openFollow) {
+      const actions = [];
+      const top = priorities[0];
+      if (top) {
+        actions.push({
+          title: 'กำหนดห้อง/กลุ่มเป้าหมายเร่งด่วน',
+          date: 'สัปดาห์นี้',
+          meta: `${schoolName(top.schoolId)} · ${top.classroom || top.teacher || '-'} มีแดง ${top.redPct}% ควรนิเทศก่อน`
+        });
+      }
+      const worsening = movements.find(m => m.delta > 0);
+      if (worsening) {
+        actions.push({
+          title: 'จัด PLC เฉพาะประเด็นที่แดงเพิ่ม',
+          date: worsening.last.week,
+          meta: `${schoolName(worsening.last.schoolId)} · ${worsening.last.classroom || worsening.last.teacher || '-'} แดงเพิ่ม ${worsening.delta} จุด`
+        });
+      }
+      if (openFollow > 0) {
+        actions.push({
+          title: 'ติดตาม Next Step ที่ยังเปิดอยู่',
+          date: 'ภายใน 7 วัน',
+          meta: `มีรายการนิเทศที่ต้อง follow-up ${openFollow} รายการ ควรปิดรอบติดตามก่อนประชุมครั้งถัดไป`
+        });
+      }
+      if (priorities.filter(r => r.status === 'pending').length > 0) {
+        actions.push({
+          title: 'เร่งอนุมัติข้อมูลก่อนตัดสินใจ',
+          date: 'วันนี้',
+          meta: 'ยังมีข้อมูลรออนุมัติ ทำให้ dashboard อาจไม่สะท้อนสถานการณ์ล่าสุด'
+        });
+      }
+      return actions.slice(0, 6);
+    }
+
+    function setText(id, value) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = value;
+    }
+
+    function renderApproval() {
+      const pending = scopeScreenings().filter(r => r.status === 'pending');
+      document.getElementById('approvalSub').textContent = pending.length + ' รายการ';
+      const el = document.getElementById('approvalList');
+      if (!pending.length) {
+        el.innerHTML = '<div class="empty">ยังไม่มีข้อมูลรออนุมัติ</div>';
+        return;
+      }
+      el.innerHTML = pending.map(r => {
+        const total = r.green + r.yellow + r.red;
+        const disabled = canApprove() ? '' : 'disabled';
+        return `<div class="item">
+          <div>
+            <div class="item-title">${escapeHtml(schoolName(r.schoolId))} · ${escapeHtml(r.week)}</div>
+            <div class="item-meta">ครู ${escapeHtml(r.teacher)}${r.classroom ? ' · ' + escapeHtml(r.classroom) : ''} · รวม ${total} คน · แดง ${percent(r.red, total)}%</div>
+          </div>
+          <div class="toolbar">
+            <button class="btn teal" ${disabled} onclick="approveScreening('${r.id}')">อนุมัติ</button>
+            <button class="btn red" ${disabled} onclick="returnScreening('${r.id}')">ส่งกลับ</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    async function approveScreening(id) {
+      const client = getSupabaseClient();
+      if (client && session) {
+        try {
+          const { error } = await client
+            .from('weekly_screenings')
+            .update({ status: 'approved', approved_at: new Date().toISOString() })
+            .eq('id', id);
+          if (error) throw error;
+          await renderAllFromSupabase();
+          toast('อนุมัติข้อมูลแล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase approve screening failed', err);
+          toast('อนุมัติข้อมูลไม่สำเร็จ');
+          return;
+        }
+      }
+      const row = state.screenings.find(r => r.id === id);
+      if (!row) return;
+      row.status = 'approved';
+      row.approvedAt = new Date().toISOString();
+      row.approvedBy = roleNames[state.role];
+      saveState();
+      renderAll();
+      toast('อนุมัติข้อมูลแล้ว');
+    }
+
+    async function returnScreening(id) {
+      const client = getSupabaseClient();
+      if (client && session) {
+        try {
+          const { error } = await client
+            .from('weekly_screenings')
+            .update({ status: 'returned', approval_note: 'ส่งกลับให้ครูแก้ไข' })
+            .eq('id', id);
+          if (error) throw error;
+          await renderAllFromSupabase();
+          toast('ส่งข้อมูลกลับให้ครูแก้ไขแล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase return screening failed', err);
+          toast('ส่งกลับข้อมูลไม่สำเร็จ');
+          return;
+        }
+      }
+      const row = state.screenings.find(r => r.id === id);
+      if (!row) return;
+      row.status = 'returned';
+      row.returnedAt = new Date().toISOString();
+      saveState();
+      renderAll();
+      toast('ส่งข้อมูลกลับให้ครูแก้ไขแล้ว');
+    }
+
+
+    const OBSERVATION_RUBRIC_VERSION = 'สังเกต 15 นาที กลาง 2026.1';
+    const observationRubric = [
+      { score: 0, label: 'ไม่มีหลักฐาน', desc: 'ไม่พบพฤติกรรม/หลักฐานในช่วงสังเกต' },
+      { score: 1, label: 'เริ่มมีร่องรอย', desc: 'พบเล็กน้อย ยังไม่ชัดเจนหรือไม่ต่อเนื่อง' },
+      { score: 2, label: 'ดำเนินการบางส่วน', desc: 'พบการดำเนินการบางส่วน แต่ยังไม่ครอบคลุมผู้เรียนหรือเป้าหมาย' },
+      { score: 3, label: 'ชัดเจน', desc: 'พบชัดเจน มีหลักฐาน และเชื่อมโยงข้อมูลผู้เรียน' },
+      { score: 4, label: 'เป็นระบบ', desc: 'พบครบถ้วน ต่อเนื่อง ใช้ผลระหว่างเรียนปรับการช่วยเหลือทันที' }
+    ];
+    const observationItems = [
+      'กำหนดเป้าหมายการเรียนรู้ชัดเจน',
+      'ใช้ข้อมูลกลุ่มสีวางแผนช่วยเหลือผู้เรียน',
+      'จัดกิจกรรมตรงตามระดับผู้เรียน',
+      'มีการถาม/ตรวจความเข้าใจระหว่างเรียน',
+      'ให้ feedback หรือเสริมแรงทันที',
+      'มีหลักฐาน/ชิ้นงานสะท้อนผลการเรียนรู้'
+    ];
+
+    function observationRubricText(score) {
+      const level = observationRubric.find(r => r.score === Number(score)) || observationRubric[0];
+      return `${level.score} ${level.label}: ${level.desc}`;
+    }
+
+    function observationRubricOptions() {
+      return observationRubric.map(level => `<option value="${level.score}">${level.score} - ${escapeHtml(level.label)}</option>`).join('');
+    }
+
+    function supervisionToolScore() {
+      if (document.getElementById('supType').value !== 'observation') return null;
+      const rates = [...document.querySelectorAll('[data-rubric-select]')].map(el => Number(el.value || 0));
+      const max = rates.length * 4;
+      return max ? Math.round(rates.reduce((sum, v) => sum + v, 0) / max * 100) : 0;
+    }
+
+    function collectObservationToolData() {
+      return {
+        rubricVersion: OBSERVATION_RUBRIC_VERSION,
+        type: 'observation',
+        items: observationItems.map((label, index) => {
+          const level = Number(document.getElementById('toolItem' + index)?.value || 0);
+          return { label, level, descriptor: observationRubricText(level) };
+        })
+      };
+    }
+
+    function collectCoachingLogData() {
+      return {
+        goal: document.getElementById('coachGoal')?.value.trim() || '',
+        previousNextStep: document.getElementById('coachPreviousNext')?.value.trim() || '',
+        previousResult: document.getElementById('coachPreviousResult')?.value || 'not_applicable',
+        strength: document.getElementById('coachStrength')?.value.trim() || '',
+        growthArea: document.getElementById('coachGrowth')?.value.trim() || '',
+        nextStep: document.getElementById('coachNextStep')?.value.trim() || ''
+      };
+    }
+
+    function updateSupervisionScore() {
+      const score = supervisionToolScore();
+      document.getElementById('supScore').value = score ?? '';
+      const scoreText = document.getElementById('toolScoreText');
+      if (scoreText) scoreText.textContent = score ?? 0;
+    }
+
+    function renderSupervisionTool() {
+      const type = document.getElementById('supType').value;
+      const panel = document.getElementById('supToolPanel');
+      if (!panel) return;
+      const isObservation = type === 'observation';
+      document.getElementById('supScoreField').classList.toggle('hidden', !isObservation);
+      document.getElementById('supFindingField').classList.toggle('hidden', !isObservation);
+      document.getElementById('supNextField').classList.toggle('hidden', !isObservation);
+      document.getElementById('supFindingLabel').textContent = isObservation ? 'ข้อค้นพบจากการสังเกต' : 'สรุปการสนทนา Coaching';
+      document.getElementById('supNextLabel').textContent = isObservation ? 'Next Step' : 'Next Step หลักจากการ Coaching';
+
+      if (isObservation) {
+        const help = 'ใช้ Rubric กลางเฉพาะเครื่องมือสังเกต 15 นาที ระบบจะแปลงเป็นคะแนนเต็ม 100';
+        panel.innerHTML = `
+          <div class="tool-head">
+            <div><div class="tool-title">เครื่องมือสังเกต 15 นาที · ${OBSERVATION_RUBRIC_VERSION}</div><div class="tool-help">${help}</div></div>
+            <div class="tool-score"><span id="toolScoreText">0</span>%</div>
+          </div>
+          <div class="rubric-scale">${observationRubric.map(level => `<div class="rubric-level"><strong>${level.score} ${escapeHtml(level.label)}</strong>${escapeHtml(level.desc)}</div>`).join('')}</div>
+          <div class="tool-grid" data-tool="observation">${observationItems.map((label, i) => `<label class="tool-rate"><span>${escapeHtml(label)}</span><select data-rubric-select id="toolItem${i}" title="${escapeHtml(observationRubricText(0))}">${observationRubricOptions()}</select></label>`).join('')}</div>`;
+        panel.querySelectorAll('[data-rubric-select]').forEach(el => el.addEventListener('change', () => {
+          el.title = observationRubricText(el.value);
+          updateSupervisionScore();
+        }));
+        updateSupervisionScore();
+        return;
+      }
+
+      panel.innerHTML = `
+        <div class="tool-head">
+          <div><div class="tool-title">Coaching Log เชิงคุณภาพ</div><div class="tool-help">ใช้บันทึกการโค้ชของผู้บริหาร/หัวหน้าวิชาการ ไม่คิดคะแนน และไม่นำไปเทียบกับคะแนนสังเกต 15 นาที</div></div>
+        </div>
+        <div class="field"><label>เป้าหมาย Coaching ครั้งนี้</label><textarea class="textarea" id="coachGoal" placeholder="เช่น เพิ่มการถามเชิง CFU ระหว่างสอน เพื่อให้นักเรียนกลุ่มแดงมีส่วนร่วมมากขึ้น"></textarea></div>
+        <div class="form-row">
+          <div class="field"><label>Next Step ครั้งก่อน (ถ้ามี)</label><input class="input" id="coachPreviousNext" placeholder="สิ่งที่ตกลงไว้ครั้งก่อน"></div>
+          <div class="field"><label>ผลการทำ Next Step</label><select class="select" id="coachPreviousResult"><option value="not_applicable">ไม่มีข้อมูลครั้งก่อน</option><option value="done">ทำสำเร็จ</option><option value="in_progress">กำลังดำเนินการ</option><option value="adjust">ต้องปรับแผน</option></select></div>
+        </div>
+        <div class="field"><label>Strength ที่ควรรักษา</label><textarea class="textarea" id="coachStrength" placeholder="สิ่งที่ครูทำได้ดีในรอบนี้ พร้อมหลักฐานที่สังเกตเห็น"></textarea></div>
+        <div class="field"><label>Growth Area ที่ควรพัฒนา</label><textarea class="textarea" id="coachGrowth" placeholder="จุดที่ต้องปรับ โดยอธิบายจากข้อมูล/พฤติกรรมที่พบ"></textarea></div>
+        <div class="field"><label>Next Step 1 ข้อ ภายใน 1 สัปดาห์</label><textarea class="textarea" id="coachNextStep" placeholder="Action ที่ครูเป็นเจ้าของและวัดผลได้"></textarea></div>`;
+      updateSupervisionScore();
+    }
+
+    async function saveSupervision() {
+      if (!canSupervise()) {
+        toast('บทบาทนี้ไม่มีสิทธิ์บันทึกนิเทศ');
+        return;
+      }
+      const schoolId = Number(document.getElementById('supSchool').value);
+      const type = document.getElementById('supType').value;
+      const date = document.getElementById('supDate').value;
+      const targetKey = document.getElementById('supTarget').value;
+      const target = supervisionTargetLabel(targetKey);
+      const followup = document.getElementById('supFollow').value;
+      const isObservation = type === 'observation';
+      const coachingLog = isObservation ? null : collectCoachingLogData();
+      const finding = isObservation ? document.getElementById('supFinding').value.trim() : [coachingLog.strength, coachingLog.growthArea].filter(Boolean).join(' | ');
+      const nextStep = isObservation ? document.getElementById('supNext').value.trim() : coachingLog.nextStep;
+      const score = isObservation ? supervisionToolScore() : null;
+      const toolData = isObservation ? collectObservationToolData() : null;
+      const rubricVersion = isObservation ? OBSERVATION_RUBRIC_VERSION : null;
+
+      if (!schoolId || !date || !targetKey || !followup) {
+        toast('กรุณากรอกโรงเรียน วันที่ ชั้นเรียน/ครูที่นิเทศ และวันติดตาม');
+        return;
+      }
+      if (isObservation && !nextStep) {
+        toast('กรุณากรอก Next Step จากการสังเกต 15 นาที');
+        return;
+      }
+      if (!isObservation && (!coachingLog.goal || !coachingLog.nextStep)) {
+        toast('กรุณากรอกเป้าหมาย Coaching และ Next Step 1 ข้อ');
+        return;
+      }
+
+      const client = getSupabaseClient();
+      if (client && session) {
+        try {
+          const { error } = await client.from('supervision_logs').insert({
+            school_id: schoolId,
+            supervisor_name: session.name || roleNames[state.role] || '',
+            type,
+            date,
+            target_key: targetKey,
+            target_label: target,
+            target_text: target,
+            score,
+            follow_up_date: followup,
+            findings: finding,
+            next_step: nextStep,
+            rubric_scores: toolData || {},
+            coaching_log: coachingLog || {},
+            rubric_version: rubricVersion
+          });
+          if (error) throw error;
+          clearSupervisionForm();
+          await renderAllFromSupabase();
+          toast('บันทึกนิเทศลงฐานข้อมูลจริงแล้ว');
+          return;
+        } catch (err) {
+          console.warn('Supabase save supervision failed', err);
+          toast('บันทึกนิเทศลง Supabase ไม่สำเร็จ');
+          return;
+        }
+      }
+
+      const row = { id: uid(), schoolId, type, date, target, targetKey, score, followup, finding, nextStep, toolData, coachingLog, rubricVersion, createdAt: new Date().toISOString() };
+      state.supervisions.unshift(row);
+      saveState();
+      clearSupervisionForm();
+      renderAll();
+      toast('บันทึกนิเทศแล้ว');
+    }
+
+    function clearSupervisionForm() {
+      document.getElementById('supSchool').value = state.activeSchoolId;
+      document.getElementById('supDate').value = todayISO();
+      document.getElementById('supType').value = 'observation';
+      document.getElementById('supTarget').value = '';
+      document.getElementById('supScore').value = 0;
+      document.getElementById('supFinding').value = '';
+      document.getElementById('supNext').value = '';
+      const next = new Date();
+      next.setDate(next.getDate() + 7);
+      document.getElementById('supFollow').value = next.toISOString().slice(0, 10);
+      renderSupervisionTool();
+    }
+
+    function supervisionMeta(row) {
+      if (row.type === 'coaching') {
+        const status = coachingStatusText(row.coachingLog?.previousResult);
+        const next = row.coachingLog?.nextStep || row.nextStep || '-';
+        return `${schoolName(row.schoolId)} · เชิงคุณภาพ · Next: ${next} · ติดตาม ${row.followup || '-'}${status ? ' · ' + status : ''}`;
+      }
+      return `${schoolName(row.schoolId)} · คะแนน ${row.score ?? '-'} · เกณฑ์ ${row.rubricVersion || 'เดิม'} · ติดตาม ${row.followup || '-'}`;
+    }
+
+    function coachingStatusText(status) {
+      const names = {
+        not_applicable: 'ไม่มีข้อมูลครั้งก่อน',
+        done: 'ครั้งก่อนทำสำเร็จ',
+        in_progress: 'ครั้งก่อนกำลังดำเนินการ',
+        adjust: 'ครั้งก่อนต้องปรับแผน'
+      };
+      return names[status] || '';
+    }
+
+    function renderSupervision() {
+      const rows = scopeSupervisions().map(r => ({
+        title: `${supTypeNames[r.type]} · ${r.target || '-'}`,
+        date: r.date,
+        meta: supervisionMeta(r)
+      }));
+      renderList('supervisionList', rows, 'ยังไม่มีบันทึกนิเทศ');
+    }
+    function renderReport() {
+      const screenings = scopeScreenings();
+      const approved = screenings.filter(r => r.status === 'approved').length;
+      const pending = screenings.filter(r => r.status === 'pending').length;
+      const logs = scopeSupervisions();
+      const schoolScoped = state.role !== 'district_director';
+      const summaryRows = dashboardSummaryRows();
+      document.getElementById('reportScope').textContent = schoolScoped ? activeSchool().name + ' · รายชั้นเรียน/ครู' : 'ภาพรวมทุกโรงเรียน';
+
+      const rows = summaryRows.map(row => {
+        const rowLogs = logs.filter(l => supervisionLogMatchesRow(l, row)).length;
+        const sub = schoolScoped && row.week ? `${row.sub || '-'} · ${row.week}` : row.sub;
+        return `<tr>
+          <td><strong>${escapeHtml(row.title)}</strong><br><span style="color:var(--muted);font-size:12px">${escapeHtml(sub || '-')}</span></td>
+          <td>${row.green || 0}</td>
+          <td>${row.yellow || 0}</td>
+          <td>${row.red || 0}</td>
+          <td>${row.redPct || 0}%</td>
+          <td>${rowLogs} ครั้ง</td>
+        </tr>`;
+      }).join('');
+
+      document.getElementById('reportBody').innerHTML = `
+        <div class="print-only"><h2>รายงานสรุปผลการนิเทศและคัดกรอง</h2></div>
+        <div class="grid-3" style="margin-bottom:14px">
+          <div class="metric green"><div class="metric-label">ข้อมูลอนุมัติแล้ว</div><div class="metric-value">${approved}</div></div>
+          <div class="metric amber"><div class="metric-label">รออนุมัติ</div><div class="metric-value">${pending}</div></div>
+          <div class="metric blue"><div class="metric-label">บันทึกนิเทศ</div><div class="metric-value">${logs.length}</div><div class="metric-note">สังเกตใช้ ${OBSERVATION_RUBRIC_VERSION}</div></div>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>${schoolScoped ? 'ชั้นเรียน / ครู' : 'โรงเรียน'}</th><th>เขียว</th><th>เหลือง</th><th>แดง</th><th>% แดง</th><th>บันทึกนิเทศที่เชื่อมโยง</th></tr></thead><tbody>${rows || `<tr><td colspan="6" class="empty">${schoolScoped ? 'ไม่มีข้อมูลรายชั้นเรียน/ครู' : 'ไม่มีข้อมูล'}</td></tr>`}</tbody></table></div>
+      `;
+    }
+
+    function renderAccounts() {
+      const sub = document.getElementById('accountsSub');
+      const rowsEl = document.getElementById('accountsRows');
+      if (!sub || !rowsEl) return;
+      if (state.role !== 'district_director') {
+        sub.textContent = 'เฉพาะผอ.กลุ่มนิเทศ';
+        rowsEl.innerHTML = '<tr><td colspan="6" class="empty">บัญชีนี้ไม่มีสิทธิ์ดูรายชื่อผู้ใช้ทั้งหมด</td></tr>';
+        return;
+      }
+      sub.textContent = users.length + ' บัญชี · ' + state.schools.length + ' โรงเรียน';
+      rowsEl.innerHTML = users.map(u => {
+        const school = state.schools.find(s => s.id === u.schoolId) || {};
+        return `<tr>
+          <td><strong>${escapeHtml(u.username)}</strong></td>
+          <td>${escapeHtml(u.password)}</td>
+          <td>${escapeHtml(roleNames[u.role] || u.role)}</td>
+          <td>${escapeHtml(school.name || 'ทุกโรงเรียน')}</td>
+          <td>${escapeHtml(school.amphoe || '-')}</td>
+          <td>${escapeHtml(school.district || '-')}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderList(id, rows, emptyText) {
+      const el = document.getElementById(id);
+      if (!rows.length) {
+        el.innerHTML = `<div class="empty">${emptyText}</div>`;
+        return;
+      }
+      el.innerHTML = rows.map(r => `<div class="item"><div><div class="item-title">${escapeHtml(r.title)}</div><div class="item-meta">${escapeHtml(r.meta)}</div></div><div class="status approved">${escapeHtml(r.date || '')}</div></div>`).join('');
+    }
+    function schoolName(id) {
+      return state.schools.find(s => s.id === Number(id))?.name || '-';
+    }
+    function statusText(status) {
+      return status === 'approved' ? 'อนุมัติแล้ว' : status === 'returned' ? 'ส่งกลับแก้ไข' : 'รออนุมัติ';
+    }
+
+    function seedSampleData() {
+      const w = weekValue();
+      const prev = previousWeekValue(w);
+      state.screenings = [
+        { id: uid(), schoolId: 1, week: prev, teacher: 'ครูอรทัย', classroom: 'ป.3 ภาษาไทย', green: 18, yellow: 9, red: 8, note: 'เริ่มกิจกรรมอ่านซ้ำ', status: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: uid(), schoolId: 1, week: w, teacher: 'ครูอรทัย', classroom: 'ป.3 ภาษาไทย', green: 21, yellow: 8, red: 5, note: 'อ่านคล่องขึ้นบางส่วน', status: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: uid(), schoolId: 1, week: prev, teacher: 'ครูสมชาย', classroom: 'ป.4 คณิตศาสตร์', green: 20, yellow: 9, red: 4, note: 'โจทย์ปัญหายังไม่คล่อง', status: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: uid(), schoolId: 1, week: w, teacher: 'ครูสมชาย', classroom: 'ป.4 คณิตศาสตร์', green: 18, yellow: 10, red: 7, note: 'ต้องเสริมโจทย์ปัญหา', status: 'pending', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
+        { id: uid(), schoolId: 2, week: w, teacher: 'ครูพิมพ์ใจ', classroom: 'ป.2 ภาษาไทย', green: 25, yellow: 6, red: 3, note: '', status: 'approved', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() }
+      ];
+      state.snVisits = [
+        { id: uid(), schoolId: 1, date: todayISO(), teacher: 'ครูอรทัย', supervisor: 'ศน.วีระพันธ์ ไชยบุตร', mode: 'onsite', evidence: 'confirmed', topic: 'สังเกตชั้นเรียน 15 นาที และตรวจแผนช่วยเหลือนักเรียนกลุ่มแดง', nextStep: 'ปรับกลุ่มช่วยอ่านรายสัปดาห์และเทียบผลกับ dashboard โรงเรียน', createdAt: new Date().toISOString() },
+        { id: uid(), schoolId: 1, date: todayISO(), teacher: 'ครูสมชาย', supervisor: 'ศน.นภัสสร แก้วมณี', mode: 'online', evidence: 'pending', topic: 'Coaching การใช้ข้อมูลคัดกรองวางแผนสอนซ่อมเสริม', nextStep: 'รอเทียบหลักฐานจากระบบเขต', createdAt: new Date().toISOString() },
+        { id: uid(), schoolId: 2, date: todayISO(), teacher: 'ครูพิมพ์ใจ', supervisor: 'ศน.วีระพันธ์ ไชยบุตร', mode: 'plc', evidence: 'confirmed', topic: 'PLC การอ่านออกเขียนได้ ป.2', nextStep: 'ติดตามผลกลุ่มเหลืองในสัปดาห์ถัดไป', createdAt: new Date().toISOString() }
+      ];      state.supervisions = [
+        { id: uid(), schoolId: 1, type: 'observation', date: todayISO(), target: 'ครูอรทัย', score: 82, followup: todayISO(), finding: 'กิจกรรมเปิดบทชัดเจน', nextStep: 'เพิ่ม exit ticket รายกลุ่ม', rubricVersion: OBSERVATION_RUBRIC_VERSION, createdAt: new Date().toISOString() },
+        { id: uid(), schoolId: 2, type: 'coaching', date: todayISO(), target: 'ครูพิมพ์ใจ', score: null, followup: todayISO(), finding: 'ใช้ข้อมูลกลุ่มสีได้ดี | ต้องติดตามการจัดกลุ่มช่วยเหลือเพื่อน', nextStep: 'จัดกลุ่มช่วยเหลือเพื่อน', coachingLog: { goal: 'ใช้ข้อมูลกลุ่มสีวางแผนช่วยเหลือรายกลุ่ม', previousNextStep: '', previousResult: 'not_applicable', strength: 'ใช้ข้อมูลกลุ่มสีได้ดี', growthArea: 'เพิ่มการติดตามผลรายสัปดาห์', nextStep: 'จัดกลุ่มช่วยเหลือเพื่อน' }, rubricVersion: null, createdAt: new Date().toISOString() }
+      ];
+      saveState();
+      renderAll();
+      toast('เติมข้อมูลตัวอย่างแล้ว');
+    }
+    function previousWeekValue(current) {
+      const match = String(current).match(/^(\d{4})-W(\d{2})$/);
+      if (!match) return current;
+      let year = Number(match[1]);
+      let week = Number(match[2]) - 1;
+      if (week <= 0) { year -= 1; week = 52; }
+      return year + '-W' + String(week).padStart(2, '0');
+    }
+    function resetData() {
+      if (!confirm('ล้างข้อมูลคัดกรองและนิเทศทั้งหมด?')) return;
+      state.screenings = [];
+      state.supervisions = [];
+      state.snVisits = [];
+      saveState();
+      renderAll();
+      toast('ล้างข้อมูลแล้ว');
+    }
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+﻿.env
+.env.*
+*.key
+*.pem
+*credentials*.csv
+*password*.csv
+generated-users*.csv
+supabase/.env.admin
+supabase/generated-users-production.csv
+.DS_Store
+Thumbs.db
