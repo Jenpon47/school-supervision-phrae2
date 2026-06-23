@@ -1650,13 +1650,24 @@
   }));
 }
 
-    function supervisionTargetOptions() {
-      const groups = latestClassroomGroups();
+    function supervisionTargetOptions(schoolId = null) {
+      const selectedSchoolId = schoolId == null ? null : Number(schoolId);
+      const groups = latestClassroomGroups().filter(r => !selectedSchoolId || r.schoolId === selectedSchoolId);
       if (!groups.length) return '<option value="">ยังไม่มีข้อมูลคัดกรองจากครู</option>';
       return '<option value="">เลือกชั้นเรียน/ครูจากข้อมูลคัดกรอง</option>' + groups.map(r => {
         const label = `${classGroupLabel(r)} · ${r.teacher || schoolName(r.schoolId)}${r.week ? ' · ' + r.week : ''}`;
         return `<option value="${escapeHtml(classGroupKey(r))}">${escapeHtml(label)}</option>`;
       }).join('');
+    }
+    function renderSupervisionTargets() {
+      const schoolEl = document.getElementById('supSchool');
+      const targetEl = document.getElementById('supTarget');
+      if (!schoolEl || !targetEl) return;
+      const selectedValue = targetEl.value;
+      targetEl.innerHTML = supervisionTargetOptions(schoolEl.value);
+      if ([...targetEl.options].some(option => option.value === selectedValue)) {
+        targetEl.value = selectedValue;
+      }
     }
     function supervisionTargetLabel(key) {
       const group = latestClassroomGroups().find(r => classGroupKey(r) === key);
@@ -1728,6 +1739,7 @@
       document.getElementById('clearSnVisitBtn').addEventListener('click', clearSnVisitForm);
       document.getElementById('saveSupBtn').addEventListener('click', saveSupervision);
       document.getElementById('supType').addEventListener('change', renderSupervisionTool);
+      document.getElementById('supSchool').addEventListener('change', renderSupervisionTargets);
       document.getElementById('clearSupBtn').addEventListener('click', clearSupervisionForm);
       ['dashView','dashGroup','dashSchool','dashColor','dashStatus'].forEach(id => {
         const el = document.getElementById(id);
@@ -1876,6 +1888,7 @@
     }
 
     function renderAll() {
+      renderSupervisionTargets();
       renderDashboard();
       renderScreeningList();
       renderSnVisits();
